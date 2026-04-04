@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — ALIGNMENT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <style>
+    body { background: #050505; }
+
+    .page-main {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 60px 24px 100px;
+    }
+
+    .al-title {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.60);
+      margin-bottom: 6px;
+    }
+    .al-subtitle {
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.70);
+      line-height: 1.9;
+      margin-bottom: 36px;
+    }
+
+    /* ── Tab bar ── */
+    .al-tabs {
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 0;
+    }
+    .al-tab {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.60);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      opacity: 1;
+      position: relative;
+      transition: opacity 0.2s, color 0.2s;
+      user-select: none;
+    }
+    .al-tab::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: rgba(255,255,255,0.91);
+      transform: scaleX(0);
+      transition: transform 0.25s;
+    }
+    .al-tab.active {
+      opacity: 1;
+      color: rgba(255,255,255,1.00);
+    }
+    .al-tab.active::after { transform: scaleX(1); }
+    .al-tab:hover:not(.active) { color: rgba(255,255,255,0.85); }
+
+    /* vertical dividers between tabs */
+    .al-tab + .al-tab {
+      border-left: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .al-tab-icon {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    /* full-width divider under tabs */
+    .al-tabs-divider {
+      height: 0.5px;
+      background: rgba(255,255,255,0.28);
+      margin-bottom: 28px;
+    }
+
+    /* ── Tab panels ── */
+    .al-panel {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.30s;
+    }
+    .al-panel.active {
+      display: block;
+    }
+    .al-panel.visible {
+      opacity: 1;
+    }
+
+    /* ── Mobile: keep tabs horizontal, tighten spacing ── */
+    @media (max-width: 480px) {
+      .al-tab {
+        padding: 11px 0;
+        gap: 5px;
+        font-size: 9px;
+        letter-spacing: 0.16em;
+      }
+      .al-tab-icon { font-size: 10px; }
+    }
+
+    /* ── Shared elements ── */
+    .al-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 0;
+      background: transparent;
+      border: 0.5px solid rgba(255,255,255,0.32);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .al-btn:hover { border-color: rgba(255,255,255,0.60); color: rgba(255,255,255,1.00); }
+    .al-btn:disabled { opacity: 0.30; cursor: default; }
+    .al-btn.primary {
+      border-color: rgba(255,255,255,0.55);
+      color: rgba(255,255,255,0.95);
+    }
+    .al-btn.primary:hover { border-color: rgba(255,255,255,0.85); color: rgba(255,255,255,1.00); }
+
+    .al-section-divider {
+      height: 0.5px;
+      background: rgba(255,255,255,0.18);
+      margin: 14px 0;
+    }
+
+    /* ── Camera extract preview ── */
+    .al-cam-extract-wrap {
+      display: none;
+      margin-top: 16px;
+    }
+    .al-cam-extract-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .al-cam-extract-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .al-cam-extract-label {
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 6px;
+    }
+    .al-cam-extract-col canvas {
+      width: 100%;
+      display: block;
+      border: 0.5px solid rgba(255,255,255,0.10);
+      image-rendering: pixelated;
+    }
+    .al-cam-extract-arrow {
+      font-size: 14px;
+      color: rgba(255,255,255,0.50);
+      flex-shrink: 0;
+    }
+
+    /* ── Camera ── */
+    .al-cam-wrap {
+      position: relative;
+      width: 100%;
+      margin: 18px auto 0;
+      aspect-ratio: 1;
+      background: #0a0a0a;
+      border: 0.5px solid rgba(255,255,255,0.22);
+      overflow: hidden;
+    }
+    #al-video { width: 100%; height: 100%; object-fit: cover; display: none; }
+    #al-cam-grid {
+      position: absolute; inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      pointer-events: none;
+    }
+    .al-cam-cell { border: 0.5px solid rgba(255,255,255,0.09); }
+    #al-cam-idle {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #al-cam-idle svg {
+      opacity: 0.55;
+      transition: opacity 0.2s;
+    }
+    #al-cam-idle:hover svg, #al-cam-idle:active svg { opacity: 0.85; }
+    #al-cam-idle-label {
+      font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.60);
+      transition: color 0.2s;
+    }
+    #al-cam-idle:hover #al-cam-idle-label { color: rgba(255,255,255,0.90); }
+    #al-cam-canvas { display: none; }
+
+    /* ── 4-panel adaptive quad view ── */
+    .al-quad-grid {
+      position: absolute;
+      inset: 0;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+    .al-quad-grid.active { display: grid; }
+    .al-quad-cell {
+      position: relative;
+      overflow: hidden;
+      background: #060606;
+    }
+    .al-quad-cell canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #al-quad-pixel,
+    #al-img-quad-pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .al-quad-label {
+      position: absolute;
+      bottom: 4px;
+      left: 5px;
+      font-size: 6px;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.60);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    /* ── Image upload zone — full-width square quad ── */
+    .al-upload-zone {
+      position: relative;
+      display: block;
+      width: 100%;
+      margin: 18px auto 0;
+      aspect-ratio: 1;
+      background: #0a0a0a;
+      border: 0.5px dashed rgba(255,255,255,0.38);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      overflow: hidden;
+    }
+    .al-upload-zone.has-image {
+      border-style: solid;
+      border-color: rgba(255,255,255,0.22);
+    }
+    .al-upload-zone:hover, .al-upload-zone.drag-over {
+      border-color: rgba(255,255,255,0.39);
+      background: rgba(255,255,255,0.04);
+    }
+    .al-upload-zone input { display: none; }
+
+    /* 16-cell grid overlay (always visible) */
+    .al-img-grid {
+      position: absolute; inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      pointer-events: none;
+    }
+    .al-img-cell { border: 0.5px solid rgba(255,255,255,0.09); }
+
+    /* idle hint centered inside the square */
+    .al-img-idle {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .al-img-idle-main {
+      font-size: 9.5px; letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.70);
+    }
+    .al-img-idle-sub {
+      font-size: 8px; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* preview image fills the square */
+    #al-img-bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* ── K-line chips ── */
+    .al-chips {
+      display: flex;
+      gap: 5px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .al-chip {
+      padding: 5px 13px;
+      border: 0.5px solid rgba(255,255,255,0.28);
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.70);
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.18s;
+    }
+    .al-chip:hover { border-color: rgba(255,255,255,0.55); color: rgba(255,255,255,0.95); }
+    .al-chip.on {
+      border-color: rgba(255,255,255,0.75);
+      color: rgba(255,255,255,1.00);
+      background: rgba(255,255,255,0.10);
+    }
+
+    /* ── Preview canvases (hidden, kept for legacy extraction logic) ── */
+    .al-preview-wrap { display: none; }
+    .al-preview-wrap canvas { display: none; }
+
+    #al-kline-preview-wrap {
+      display: none;
+      margin-top: 14px;
+      width: 100%;
+      border: 0.5px solid rgba(255,255,255,0.22);
+    }
+    #al-kline-canvas { width: 100%; display: block; }
+
+
+    .al-status {
+      margin-top: 8px;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.60);
+      min-height: 16px;
+      white-space: pre-line;
+    }
+    .al-status.err { color: rgba(210,80,80,0.90); }
+
+    /* ── Snapshots ── */
+    .al-snap-head {
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.65);
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    .al-snap-list {
+      border: 0.5px solid rgba(255,255,255,0.22);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .al-snap-item {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: 3px 8px;
+      border: 0.5px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.05);
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .al-snap-item:hover { background: rgba(255,255,255,0.10); }
+    .al-snap-num { font-size: 8px; color: rgba(255,255,255,0.65); }
+    .al-snap-code { font-size: 9px; color: rgba(255,255,255,0.95); }
+    .al-snap-score { font-size: 8px; color: rgba(255,255,255,0.75); justify-self: end; }
+    .al-snap-time { grid-column: 1/-1; font-size: 8px; color: rgba(255,255,255,0.55); }
+    .al-snap-empty { font-size: 8.5px; color: rgba(255,255,255,0.55); }
+
+    /* ── Computing spinner ── */
+    #al-computing {
+      display: none;
+      margin-top: 24px;
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.75);
+      text-align: center;
+      animation: al-pulse 1.2s ease-in-out infinite;
+    }
+    #al-computing.on { display: block; }
+    @keyframes al-pulse { 0%,100%{opacity:0.3} 50%{opacity:0.9} }
+
+    /* ── Mini grid (still used in Camera/K-line preview panels) ── */
+    .al-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.5px;
+      width: 68px;
+      flex-shrink: 0;
+    }
+    .al-mini-cell {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.07);
+    }
+    .al-mini-cell.on { background: rgba(255,255,255,1.00); }
+
+    /* ── Alignment Result Modal ─────────────────────────── */
+    #al-result-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.86);
+      z-index: 900;
+      overflow-y: auto;
+      align-items: center;        /* vertically center on mobile */
+      justify-content: center;
+      padding: 52px 16px 32px;
+      box-sizing: border-box;
+      /* Allow centering even when content is shorter than viewport */
+      min-height: 100dvh;
+    }
+    #al-result-screen.open { display: flex; }
+
+    /* Modal outer wrapper */
+    .al-rs-modal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 660px;
+    }
+    /* Card + close-button container — overflow visible so button extends outside */
+    .al-rs-card-wrap {
+      position: relative;
+      width: 100%;
+      overflow: visible;
+    }
+    /* × close button: floats outside top-left corner of card */
+    .al-rs-close {
+      position: absolute;
+      top: -18px;
+      left: -18px;
+      width: 32px;
+      height: 32px;
+      background: #ffffff;
+      color: #000;
+      border: none;
+      font-family: var(--mono);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .al-rs-close:hover { background: rgba(255,255,255,0.75); }
+    /* Card preview canvas */
+    #al-rs-preview-cnv {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Action buttons */
+    .al-rs-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .al-rs-fmt-row {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+    }
+    .al-rs-save-btn {
+      font-family: var(--mono); font-size: 10px; font-weight: 300;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      background: #fff; color: #000; border: none;
+      padding: 12px 0; flex: 3;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .al-rs-save-btn:hover { opacity: 0.82; }
+    .al-rs-fmt-alt {
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.65);
+      border: 0.5px solid rgba(255,255,255,0.18);
+      flex: 1;
+    }
+    .al-rs-fmt-alt:hover { opacity: 1; background: rgba(255,255,255,0.22); }
+    .al-rs-explore-btn {
+      font-family: var(--mono); font-size: 10px; font-weight: 300;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      background: none;
+      color: rgba(255,255,255,0.62);
+      border: 0.5px solid rgba(255,255,255,0.24);
+      padding: 12px 26px;
+      cursor: pointer; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+      display: inline-block;
+    }
+    .al-rs-explore-btn:hover { border-color: rgba(255,255,255,0.55); color: #fff; }
+
+    /* ── Staggered fade-in animation ── */
+    @keyframes rsFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .al-rs-anim {
+      opacity: 0;
+      animation: rsFadeUp 0.45s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link active">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── INDEX dropdown ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html"><span class="sub-menu-title">SYSTEM</span><span class="sub-menu-sub">The finite structure</span></a>
+    <a class="sub-menu-item" href="works.html"><span class="sub-menu-title">WORKS</span><span class="sub-menu-sub">Genesis Sixteen</span></a>
+    <a class="sub-menu-item" href="exhibition.html"><span class="sub-menu-title">EXHIBITION</span><span class="sub-menu-sub">Against Infinity · SVAAC 2026</span></a>
+    <a class="sub-menu-item" href="artist.html"><span class="sub-menu-title">ARTIST</span><span class="sub-menu-sub">Bohan Sun</span></a>
+    <a class="sub-menu-item" href="collect.html"><span class="sub-menu-title">COLLECT</span><span class="sub-menu-sub">Acquire</span></a>
+    <a class="sub-menu-item" href="align.html"><span class="sub-menu-title">ALIGN</span><span class="sub-menu-sub">Find this structure</span></a>
+    <a class="sub-menu-item" href="catalog.html"><span class="sub-menu-title">EXPLORE</span><span class="sub-menu-sub">10,000 states</span></a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<!-- ── Main ── -->
+<main class="page-main">
+
+  <div class="al-title">ALIGNMENT</div>
+  <p class="al-subtitle">Compress the external world into a 4×4 structure.<br>Find its nearest coordinate among 10,000 totems.</p>
+
+  <!-- ── Tab bar ── -->
+  <div class="al-tabs" role="tablist">
+    <button class="al-tab active" id="al-tab-camera" role="tab" aria-selected="true"  aria-controls="al-panel-camera" onclick="alSwitchTab('camera')">
+      <span class="al-tab-icon">◎</span> CAMERA
+    </button>
+    <button class="al-tab"        id="al-tab-image"  role="tab" aria-selected="false" aria-controls="al-panel-image"  onclick="alSwitchTab('image')">
+      <span class="al-tab-icon">⊞</span> IMAGE
+    </button>
+    <button class="al-tab"        id="al-tab-kline"  role="tab" aria-selected="false" aria-controls="al-panel-kline"  onclick="alSwitchTab('kline')">
+      <span class="al-tab-icon">∿</span> K-LINE
+    </button>
+  </div>
+  <div class="al-tabs-divider"></div>
+
+  <!-- ── CAMERA panel ── -->
+  <div class="al-panel active" id="al-panel-camera" role="tabpanel">
+    <canvas id="al-cam-canvas" width="320" height="320"></canvas>
+    <div class="al-cam-wrap">
+      <video id="al-video" autoplay playsinline muted></video>
+      <!-- 4-panel adaptive quad view -->
+      <div class="al-quad-grid" id="al-quad-grid">
+        <div class="al-quad-cell">
+          <canvas id="al-quad-raw"       width="160" height="160"></canvas>
+          <span class="al-quad-label">ORIGINAL</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-quad-pixel"     width="16"  height="16"></canvas>
+          <span class="al-quad-label">16×16</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-quad-totem-inv" width="160" height="160"></canvas>
+          <span class="al-quad-label">TOTEM · C</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-quad-totem"     width="160" height="160"></canvas>
+          <span class="al-quad-label">TOTEM · Si</span>
+        </div>
+      </div>
+      <div id="al-cam-idle"
+           onclick="document.getElementById('al-cam-start-btn').click()"
+           onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('al-cam-start-btn').click()"
+           role="button" tabindex="0" aria-label="Start camera">
+        <!-- Camera body SVG -->
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- lens ring -->
+          <circle cx="36" cy="40" r="14" stroke="white" stroke-width="1.5"/>
+          <circle cx="36" cy="40" r="8"  stroke="white" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <!-- body -->
+          <path d="M10 28 C10 25.8 11.8 24 14 24 L22 24 L25 18 L47 18 L50 24 L58 24 C60.2 24 62 25.8 62 28 L62 56 C62 58.2 60.2 60 58 60 L14 60 C11.8 60 10 58.2 10 56 Z"
+                stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- viewfinder dot -->
+          <circle cx="54" cy="30" r="2.5" fill="white" opacity="0.55"/>
+        </svg>
+        <span id="al-cam-idle-label">TAP TO START CAMERA</span>
+      </div>
+    </div>
+    <button class="al-btn" id="al-cam-start-btn">START CAMERA</button>
+    <button class="al-btn primary" id="al-cam-capture-btn" disabled>CAPTURE &amp; ALIGN</button>
+    <!-- extracted structure preview (shown after capture, before result) -->
+    <div class="al-cam-extract-wrap" id="al-cam-extract-wrap">
+      <div class="al-cam-extract-row">
+        <div class="al-cam-extract-col">
+          <div class="al-cam-extract-label">CAPTURED FRAME</div>
+          <canvas id="al-cam-frozen" width="320" height="320"></canvas>
+        </div>
+        <div class="al-cam-extract-arrow">→</div>
+        <div class="al-cam-extract-col">
+          <div class="al-cam-extract-label">EXTRACTED STRUCTURE</div>
+          <canvas id="al-cam-preview"></canvas>
+        </div>
+      </div>
+      <div class="al-status" id="al-cam-status">Extracting structure…</div>
+    </div>
+    <div class="al-snap-head">ALIGNMENT HISTORY — CAMERA</div>
+    <div class="al-snap-list" id="al-cam-snaps"><div class="al-snap-empty">No records yet</div></div>
+  </div>
+
+  <!-- ── IMAGE panel ── -->
+  <div class="al-panel" id="al-panel-image" role="tabpanel">
+    <label class="al-upload-zone" id="al-upload-zone">
+      <input type="file" accept="image/*" id="al-img-input">
+      <!-- idle hint (hidden after upload) -->
+      <div class="al-img-idle" id="al-img-idle">
+        <span class="al-img-idle-main">DROP IMAGE HERE · CLICK TO UPLOAD</span>
+        <span class="al-img-idle-sub">K-line screenshots · charts · any image</span>
+      </div>
+      <!-- 4-panel quad view (shown after upload) -->
+      <div class="al-quad-grid" id="al-img-quad-grid">
+        <div class="al-quad-cell">
+          <canvas id="al-img-quad-raw"       width="160" height="160"></canvas>
+          <span class="al-quad-label">ORIGINAL</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-img-quad-pixel"     width="16"  height="16"></canvas>
+          <span class="al-quad-label">16×16</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-img-quad-totem-inv" width="160" height="160"></canvas>
+          <span class="al-quad-label">TOTEM · C</span>
+        </div>
+        <div class="al-quad-cell">
+          <canvas id="al-img-quad-totem"     width="160" height="160"></canvas>
+          <span class="al-quad-label">TOTEM · Si</span>
+        </div>
+      </div>
+    </label>
+    <!-- hidden canvas for extraction (keeps existing logic intact) -->
+    <div class="al-preview-wrap" id="al-img-preview-wrap" style="display:none">
+      <canvas id="al-img-preview" width="128" height="128"></canvas>
+    </div>
+    <button class="al-btn primary" id="al-img-match-btn" disabled>ALIGN →</button>
+    <div class="al-snap-head">ALIGNMENT HISTORY — IMAGE</div>
+    <div class="al-snap-list" id="al-img-snaps"><div class="al-snap-empty">No records yet</div></div>
+  </div>
+
+  <!-- ── K-LINE panel ── -->
+  <div class="al-panel" id="al-panel-kline" role="tabpanel">
+    <div class="al-chips" id="al-subject-row">
+      <button class="al-chip on" data-subject="BTC">BTC</button>
+      <button class="al-chip" data-subject="ETH">ETH</button>
+      <button class="al-chip" data-subject="XAUUSD">XAUUSD</button>
+      <button class="al-chip" data-subject="NDX">NDX</button>
+    </div>
+    <div class="al-section-divider"></div>
+    <div class="al-chips" id="al-period-row">
+      <button class="al-chip" data-period="15m">15M</button>
+      <button class="al-chip" data-period="1h">1H</button>
+      <button class="al-chip" data-period="4h">4H</button>
+      <button class="al-chip on" data-period="1d">DAY</button>
+      <button class="al-chip" data-period="1w">WEEK</button>
+      <button class="al-chip" data-period="1M">MONTH</button>
+    </div>
+    <div id="al-kline-preview-wrap">
+      <canvas id="al-kline-canvas" width="320" height="320"></canvas>
+    </div>
+    <div class="al-status" id="al-kline-status"></div>
+    <button class="al-btn" id="al-kline-load-btn" style="display:none">RELOAD</button>
+    <button class="al-btn primary" id="al-kline-match-btn" disabled>ALIGN →</button>
+    <div class="al-snap-head">ALIGNMENT HISTORY — K-LINE</div>
+    <div class="al-snap-list" id="al-kline-snaps"><div class="al-snap-empty">No records yet</div></div>
+  </div>
+
+  <!-- ── Computing ── -->
+  <div id="al-computing">COMPUTING ALIGNMENT…</div>
+
+
+</main>
+
+<!-- ── Alignment Result Modal ── -->
+<div id="al-result-screen" role="dialog" aria-modal="true">
+  <div class="al-rs-modal">
+    <!-- Card canvas + × close button -->
+    <div class="al-rs-card-wrap">
+      <button class="al-rs-close" id="al-reset-btn" aria-label="Close">×</button>
+      <canvas id="al-rs-preview-cnv" aria-label="Alignment result card"></canvas>
+    </div>
+    <!-- Action buttons -->
+    <div class="al-rs-actions">
+      <div class="al-rs-fmt-row">
+        <button class="al-rs-save-btn" id="al-rs-save-btn">SAVE IMAGE →</button>
+      </div>
+      <a class="al-rs-explore-btn" id="al-rs-explore-btn" href="#">EXPLORE #0000 →</a>
+    </div>
+  </div>
+</div>
+
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>© 2026 Bohan Sun
+</footer>
+
+<script src="js/alignment.js"></script>
+<script src="js/alignment.js"></script>
+<script src="sub-menu.js"></script>
+<script>
+/* ================================================================
+   BITOTEM ALIGNMENT ENGINE
+   Ported from catalog-page.js — fully self-contained
+   ================================================================ */
+(function () {
+'use strict';
+
+// ── Matching constants (mirror catalog-page.js) ──────────────────
+const DS       = [0,1,2,3, 0,1,2, 0,1, 0];
+const DE       = [0,1,2,3, 1,2,3, 2,3, 3];
+const DD       = [1,1,1,1, 2,2,2, 3,3, 4];
+const UD_MIR   = [3,2,1,0, 6,5,4, 8,7, 9];
+const IS_UD_SYM = [0,0,0,0, 0,1,0, 0,0, 1];
+
+function dg(code){ return [+code[0],+code[1],+code[2],+code[3]]; }
+function buildGrid(a,b,c,d){
+  return Array.from({length:4},(_,r)=>[a,b,c,d].map(digit=>r>=DS[digit]&&r<=DE[digit]));
+}
+function checkDiag(g){
+  for(let r=0;r<4;r++) for(let c=r+1;c<4;c++) if(g[r][c]!==g[c][r]) return false;
+  return true;
+}
+function checkAntiDiag(g){
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++) if(g[r][c]!==g[3-c][3-r]) return false;
+  return true;
+}
+function fastAna(a,b,c,d){
+  return { dark:DD[a]+DD[b]+DD[c]+DD[d],
+           lr:a===d&&b===c,
+           ud:!!(IS_UD_SYM[a]&IS_UD_SYM[b]&IS_UD_SYM[c]&IS_UD_SYM[d]),
+           r180:UD_MIR[a]===d&&UD_MIR[b]===c };
+}
+function computeTrends(a,d){
+  const ca=(DS[a]+DE[a])/2, cd=(DS[d]+DE[d])/2;
+  const absR=DE[d]<DS[a], absF=DS[d]>DE[a];
+  const relR=!absR&&DS[d]<DS[a]&&DE[d]<=DE[a], relF=!absF&&DS[d]>DS[a]&&DE[d]>=DE[a];
+  return { absRising:absR, relRising:relR, risingOsc:!absR&&!relR&&cd<ca,
+           absOsc:cd===ca, fallingOsc:!absF&&!relF&&cd>ca,
+           relFalling:relF, absFalling:absF };
+}
+function flatGridByCode(code){ const [a,b,c,d]=dg(code); return buildGrid(a,b,c,d).flat(); }
+
+let _cache=null, _rarities=null, _rankMap=null;
+function getCache(){
+  if(_cache) return _cache;
+  _cache=Array.from({length:10000},(_,i)=>{
+    const code=String(i).padStart(4,'0'), [a,b,c,d]=dg(code);
+    const f=fastAna(a,b,c,d), g=buildGrid(a,b,c,d);
+    f.diag=checkDiag(g); f.antiDiag=checkAntiDiag(g); f.trends=computeTrends(a,d);
+    return f;
+  });
+  return _cache;
+}
+function getRarities(){
+  if(_rarities) return _rarities;
+  const c=getCache();
+  const r={lr:0,ud:0,r180:0,diag:0,antiDiag:0,nosym:0,dark:new Array(17).fill(0),
+            trends:{absRising:0,relRising:0,risingOsc:0,absOsc:0,fallingOsc:0,relFalling:0,absFalling:0}};
+  for(const item of c){
+    if(item.lr)r.lr++; if(item.ud)r.ud++; if(item.r180)r.r180++;
+    if(item.diag)r.diag++; if(item.antiDiag)r.antiDiag++;
+    if(!item.lr&&!item.ud&&!item.r180&&!item.diag&&!item.antiDiag) r.nosym++;
+    r.dark[item.dark]++;
+    for(const k of Object.keys(r.trends)){ if(item.trends[k]) r.trends[k]++; }
+  }
+  return (_rarities=r);
+}
+function calcItemRarity(item,r){
+  const fracs=[r.dark[item.dark]/10000];
+  for(const [k,v] of Object.entries(item.trends)){ if(v){fracs.push(r.trends[k]/10000);break;} }
+  if(item.lr)fracs.push(r.lr/10000); if(item.ud)fracs.push(r.ud/10000);
+  if(item.r180)fracs.push(r.r180/10000); if(item.diag)fracs.push(r.diag/10000);
+  if(item.antiDiag)fracs.push(r.antiDiag/10000);
+  if(!item.lr&&!item.ud&&!item.r180&&!item.diag&&!item.antiDiag)fracs.push(r.nosym/10000);
+  return fracs.reduce((x,y)=>x*y,1);
+}
+
+// Main matching (exact replica of searchMostSimilarTotem in catalog-page.js)
+function searchMostSimilar(model){
+  const r=getRarities();
+  let bestIdx=0, bestScore=Infinity, bestFrac=Infinity;
+  for(let i=0;i<10000;i++){
+    const code=String(i).padStart(4,'0'), d4=dg(code);
+    let score=0; const g=flatGridByCode(code);
+    if(model.bodyGrid){
+      // K-line series match: body coverage scoring
+      for(let k=0;k<16;k++){
+        if(!model.bodyGrid[k]&&g[k]) score+=3.0;
+        if(model.bodyGrid[k]&&!g[k]) score+=1.0;
+      }
+    } else {
+      // Image match: touched grid + column-level wick/body scoring
+      for(let k=0;k<16;k++){
+        if(!model.touched[k]&&g[k]) score+=3.0;
+        if(model.touched[k]&&!g[k]) score+=1.0;
+      }
+      for(let c=0;c<4;c++){
+        const ds=DS[d4[c]], de=DE[d4[c]], b=model.bodyRows[c], w=model.wickRows[c];
+        if(!model.colHas[c]||!b||!w) continue;
+        if(b.s<ds) score+=(ds-b.s)*4;
+        if(b.e>de) score+=(b.e-de)*4;
+        score+=Math.abs((b.s+b.e)-(ds+de))*0.35;
+        const overlap=Math.max(0,Math.min(w.e,de)-Math.max(w.s,ds)+1);
+        if(overlap<=0) score+=0.7;
+        score+=Math.abs((w.e-w.s)-(de-ds))*0.15;
+      }
+    }
+    if(score<bestScore){ bestScore=score; bestIdx=i; bestFrac=calcItemRarity(getCache()[i],r); }
+    else if(score===bestScore){
+      const f=calcItemRarity(getCache()[i],r);
+      if(f<bestFrac){ bestIdx=i; bestFrac=f; }
+    }
+  }
+  return { code:String(bestIdx).padStart(4,'0'), score:bestScore };
+}
+
+// ── Image extraction (full K-line candle detection — from catalog-page.js) ──
+function extractMasksFromImage(img){
+  const W=320, H=320, S=128;
+  const src=document.createElement('canvas'); src.width=W; src.height=H;
+  const sctx=src.getContext('2d'); sctx.drawImage(img,0,0,W,H);
+  const px=sctx.getImageData(0,0,W,H).data;
+
+  const colorMask=new Uint8Array(W*H);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const i=(y*W+x)*4, r=px[i], g=px[i+1], b=px[i+2], a=px[i+3];
+    if(a<=8) continue;
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b), sat=mx-mn;
+    const isRed=r>=70&&sat>=28&&r>g*1.15&&r>b*1.08&&(r-g)>=20;
+    const isGreen=g>=65&&sat>=24&&g>r*1.12&&g>b*1.04&&(g-r)>=16;
+    if(isRed) colorMask[y*W+x]=1; else if(isGreen) colorMask[y*W+x]=2;
+  }
+
+  const keepMask=new Uint8Array(W*H), vis=new Uint8Array(W*H);
+  const qx=new Int16Array(W*H), qy=new Int16Array(W*H);
+  let minX=W, maxX=-1, minY=H, maxY=-1, fgCnt=0, keptCandles=0;
+
+  function analyzeComponent(pixels,bx0,bx1,by0,by1){
+    const w=bx1-bx0+1, h=by1-by0+1, area=pixels.length;
+    if(area<14||w<2||h<4||w>h*1.35) return null;
+    const rowCnt=new Int16Array(h), rowMinX=new Int16Array(h), rowMaxX=new Int16Array(h);
+    for(let r=0;r<h;r++){rowMinX[r]=32767; rowMaxX[r]=-1;}
+    for(let k=0;k<pixels.length;k++){
+      const rx=pixels[k].x-bx0, ry=pixels[k].y-by0;
+      rowCnt[ry]++; if(rx<rowMinX[ry])rowMinX[ry]=rx; if(rx>rowMaxX[ry])rowMaxX[ry]=rx;
+    }
+    const bodyWidthMin=Math.max(2,Math.floor(w*0.45));
+    let bestTop=-1, bestBot=-1, curTop=-1, bodyArea=0;
+    for(let r=0;r<h;r++){
+      const rowW=rowCnt[r]>0?rowMaxX[r]-rowMinX[r]+1:0;
+      const isBodyRow=rowW>=bodyWidthMin&&rowCnt[r]>=bodyWidthMin;
+      if(isBodyRow){ if(curTop<0)curTop=r; bodyArea+=rowCnt[r]; }
+      else if(curTop>=0){ const cb=r-1; if(bestTop<0||(cb-curTop)>(bestBot-bestTop)){bestTop=curTop;bestBot=cb;} curTop=-1; }
+    }
+    if(curTop>=0){ const cb=h-1; if(bestTop<0||(cb-curTop)>(bestBot-bestTop)){bestTop=curTop;bestBot=cb;} }
+    if(bestTop<0||(bestBot-bestTop+1)<2||bodyArea<Math.max(6,w*2)){
+      const colCnt=new Int16Array(w);
+      for(let k=0;k<pixels.length;k++) colCnt[pixels[k].x-bx0]++;
+      let leftEdge=-1, rightEdge=-1;
+      const edgeMin=Math.max(2,Math.floor(h*0.45));
+      for(let c=0;c<w;c++){if(colCnt[c]>=edgeMin){leftEdge=c;break;}}
+      for(let c=w-1;c>=0;c--){if(colCnt[c]>=edgeMin){rightEdge=c;break;}}
+      const topRows=[],botRows=[];
+      for(let r=0;r<h;r++){const rowW=rowCnt[r]>0?rowMaxX[r]-rowMinX[r]+1:0;if(rowW>=bodyWidthMin){if(topRows.length<3)topRows.push(r);botRows.push(r);}}
+      const topEdge=topRows.length?topRows[0]:-1, botEdge=botRows.length?botRows[botRows.length-1]:-1;
+      const hasHollowRect=leftEdge>=0&&rightEdge>=0&&(rightEdge-leftEdge+1)>=bodyWidthMin&&topEdge>=0&&botEdge>=0&&(botEdge-topEdge+1)>=2;
+      if(!hasHollowRect) return null;
+      bestTop=topEdge; bestBot=botEdge; bodyArea=Math.max(bodyArea,(rightEdge-leftEdge+1)*(botEdge-topEdge+1)*0.35);
+    }
+    const bodyH=bestBot-bestTop+1; if(bodyH<2) return null;
+    let centerSum=0, centerCnt=0;
+    for(let r=bestTop;r<=bestBot;r++){if(!rowCnt[r])continue;centerSum+=(rowMinX[r]+rowMaxX[r])*0.5;centerCnt++;}
+    if(!centerCnt) return null;
+    const centerX=centerSum/centerCnt, wickTol=Math.max(1,Math.round(w*0.26));
+    let topWick=bestTop;
+    for(let r=bestTop-1;r>=0;r--){let near=false;const lx=Math.max(0,Math.floor(centerX-wickTol)),rx2=Math.min(w-1,Math.ceil(centerX+wickTol));for(let x=lx;x<=rx2;x++){if(rowCnt[r]>0&&x>=rowMinX[r]&&x<=rowMaxX[r]){near=true;break;}}if(!near)break;topWick=r;}
+    let botWick=bestBot;
+    for(let r=bestBot+1;r<h;r++){let near=false;const lx=Math.max(0,Math.floor(centerX-wickTol)),rx2=Math.min(w-1,Math.ceil(centerX+wickTol));for(let x=lx;x<=rx2;x++){if(rowCnt[r]>0&&x>=rowMinX[r]&&x<=rowMaxX[r]){near=true;break;}}if(!near)break;botWick=r;}
+    const cx2=Math.max(0,Math.min(w-1,Math.round(centerX)));
+    let colRun=0; for(let k=0;k<pixels.length;k++){if(Math.abs((pixels[k].x-bx0)-cx2)<=1)colRun++;}
+    if(colRun<Math.max(3,Math.floor(h*0.35))) return null;
+    return {left:bx0,right:bx1,bodyTop:by0+bestTop,bodyBot:by0+bestBot,wickTop:by0+topWick,wickBot:by0+botWick,centerX:bx0+centerX,wickTol};
+  }
+
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const start=y*W+x, color=colorMask[start];
+    if(!color||vis[start]) continue;
+    let head=0,tail=0; qx[tail]=x; qy[tail]=y; tail++; vis[start]=1;
+    const pixels=[]; let bx0=x,bx1=x,by0=y,by1=y;
+    while(head<tail){
+      const cx=qx[head],cy=qy[head]; head++; pixels.push({x:cx,y:cy});
+      if(cx<bx0)bx0=cx; if(cx>bx1)bx1=cx; if(cy<by0)by0=cy; if(cy>by1)by1=cy;
+      const n1=cx>0?cy*W+(cx-1):-1, n2=cx<W-1?cy*W+(cx+1):-1, n3=cy>0?(cy-1)*W+cx:-1, n4=cy<H-1?(cy+1)*W+cx:-1;
+      if(n1>=0&&colorMask[n1]===color&&!vis[n1]){vis[n1]=1;qx[tail]=cx-1;qy[tail]=cy;tail++;}
+      if(n2>=0&&colorMask[n2]===color&&!vis[n2]){vis[n2]=1;qx[tail]=cx+1;qy[tail]=cy;tail++;}
+      if(n3>=0&&colorMask[n3]===color&&!vis[n3]){vis[n3]=1;qx[tail]=cx;qy[tail]=cy-1;tail++;}
+      if(n4>=0&&colorMask[n4]===color&&!vis[n4]){vis[n4]=1;qx[tail]=cx;qy[tail]=cy+1;tail++;}
+    }
+    const meta=analyzeComponent(pixels,bx0,bx1,by0,by1); if(!meta) continue;
+    keptCandles++;
+    for(let k=0;k<pixels.length;k++){
+      const p=pixels[k], inBody=p.y>=meta.bodyTop&&p.y<=meta.bodyBot;
+      const inWick=Math.abs(p.x-meta.centerX)<=meta.wickTol&&((p.y>=meta.wickTop&&p.y<meta.bodyTop)||(p.y>meta.bodyBot&&p.y<=meta.wickBot));
+      if(!inBody&&!inWick) continue;
+      keepMask[p.y*W+p.x]=1; fgCnt++;
+    }
+    if(meta.left<minX)minX=meta.left; if(meta.right>maxX)maxX=meta.right;
+    if(meta.wickTop<minY)minY=meta.wickTop; if(meta.wickBot>maxY)maxY=meta.wickBot;
+  }
+
+  // Fallback: brightness-based sampling when no candles detected
+  if(keptCandles<1||fgCnt<40||maxX<=minX||maxY<=minY) return extractBrightnessGrid(img);
+
+  const bw=maxX-minX+1, bh=maxY-minY+1;
+  const nmask=new Uint8Array(S*S);
+  for(let ny=0;ny<S;ny++) for(let nx=0;nx<S;nx++){
+    const sx=Math.max(0,Math.min(W-1,Math.floor(minX+(nx+0.5)*bw/S)));
+    const sy=Math.max(0,Math.min(H-1,Math.floor(minY+(ny+0.5)*bh/S)));
+    nmask[ny*S+nx]=keepMask[sy*W+sx];
+  }
+
+  // Build preview canvas
+  const previewCanvas=document.createElement('canvas'); previewCanvas.width=S; previewCanvas.height=S;
+  const pctx=previewCanvas.getContext('2d');
+  pctx.fillStyle='#0a0b0d'; pctx.fillRect(0,0,S,S);
+  pctx.fillStyle='#f0f0f0';
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++) if(nmask[y*S+x]) pctx.fillRect(x,y,1,1);
+  // Draw grid
+  pctx.strokeStyle='rgba(255,255,255,0.23)'; pctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){pctx.beginPath();pctx.moveTo(i*32,0);pctx.lineTo(i*32,S);pctx.stroke();pctx.beginPath();pctx.moveTo(0,i*32);pctx.lineTo(S,i*32);pctx.stroke();}
+
+  function yToRow(y){return Math.max(0,Math.min(3,Math.floor(y/(S/4))));}
+  const wickRows=[], bodyRows=[], colHas=[], bw4=S/4;
+  for(let c=0;c<4;c++){
+    const x0=Math.floor(c*bw4), x1=Math.floor((c+1)*bw4);
+    let wy0=S, wy1=-1; const rowFill=new Array(S).fill(0);
+    for(let y=0;y<S;y++){let cnt=0;for(let x=x0;x<x1;x++)if(nmask[y*S+x])cnt++;rowFill[y]=cnt;if(cnt>0){if(y<wy0)wy0=y;if(y>wy1)wy1=y;}}
+    if(wy1<wy0){colHas.push(false);wickRows.push(null);bodyRows.push(null);continue;}
+    colHas.push(true);
+    const thick=Math.max(2,Math.floor((x1-x0)*0.14));
+    let by0=S, by1=-1;
+    for(let y=wy0;y<=wy1;y++){if(rowFill[y]>=thick){if(y<by0)by0=y;if(y>by1)by1=y;}}
+    if(by1<by0){const mid=Math.round((wy0+wy1)/2);by0=mid;by1=mid;}
+    wickRows.push({s:yToRow(wy0),e:yToRow(wy1)});
+    bodyRows.push({s:yToRow(by0),e:yToRow(by1)});
+  }
+  const touched=new Array(16).fill(false);
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+    const x0=Math.floor(c*bw4), x1=Math.floor((c+1)*bw4), y0=Math.floor(r*bw4), y1=Math.floor((r+1)*bw4);
+    let hit=0; for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) if(nmask[y*S+x])hit++;
+    touched[r*4+c]=hit>0;
+  }
+  return {wickRows,bodyRows,colHas,touched,previewCanvas};
+}
+
+// Fallback: brightness-only grid for non-K-line images
+function extractBrightnessGrid(img){
+  const S=128;
+  const tmp=document.createElement('canvas'); tmp.width=tmp.height=S;
+  const ctx=tmp.getContext('2d'); ctx.drawImage(img,0,0,S,S);
+  const px=ctx.getImageData(0,0,S,S).data;
+  const bright=new Float32Array(S*S);
+  for(let i=0;i<S*S;i++) bright[i]=(px[i*4]*0.299+px[i*4+1]*0.587+px[i*4+2]*0.114)/255;
+
+  const cellAvg=new Float32Array(16);
+  for(let row=0;row<4;row++) for(let col=0;col<4;col++){
+    let sum=0,cnt=0; const x0=col*32,x1=(col+1)*32,y0=row*32,y1=(row+1)*32;
+    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){sum+=bright[y*S+x];cnt++;}
+    cellAvg[row*4+col]=sum/cnt;
+  }
+  const sorted=[...cellAvg].sort((a,b)=>a-b), median=sorted[8];
+  const touched=Array.from(cellAvg,v=>v<median);
+  const wickRows=[], bodyRows=[], colHas=[];
+  for(let col=0;col<4;col++){
+    let ws=4,we=-1;
+    for(let row=0;row<4;row++) if(touched[row*4+col]){ws=Math.min(ws,row);we=Math.max(we,row);}
+    colHas.push(we>=ws);
+    wickRows.push(we>=ws?{s:ws,e:we}:null);
+    bodyRows.push(we>=ws?{s:ws,e:we}:null);
+  }
+  const prev=document.createElement('canvas'); prev.width=prev.height=S;
+  const pctx=prev.getContext('2d'); pctx.drawImage(img,0,0,S,S);
+  pctx.strokeStyle='rgba(255,255,255,0.26)'; pctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){pctx.beginPath();pctx.moveTo(i*32,0);pctx.lineTo(i*32,S);pctx.stroke();pctx.beginPath();pctx.moveTo(0,i*32);pctx.lineTo(S,i*32);pctx.stroke();}
+  for(let row=0;row<4;row++) for(let col=0;col<4;col++) if(touched[row*4+col]){pctx.fillStyle='rgba(255,255,255,0.20)';pctx.fillRect(col*32,row*32,32,32);}
+  return {touched,wickRows,bodyRows,colHas,previewCanvas:prev};
+}
+
+// ── K-line model builder (from catalog-page.js buildModelFromSeries) ──────
+function buildModelFromSeries(klines){
+  if(!klines||klines.length<4) return null;
+  const n=Math.min(klines.length,16), seg=klines.slice(-n);
+  const hi=Math.max(...seg.map(k=>k.h)), lo=Math.min(...seg.map(k=>k.l)), span=Math.max(1e-9,hi-lo);
+  const bodyGrid=new Array(16).fill(false), touched=new Array(16).fill(false), colHas=new Array(4).fill(false);
+  for(let col=0;col<4;col++){
+    const s=Math.floor(n*col/4), e=Math.floor(n*(col+1)/4), candles=seg.slice(s,e);
+    if(!candles.length) continue; colHas[col]=true;
+    for(const k of candles){
+      const bTop=Math.max(k.o,k.c), bBot=Math.min(k.o,k.c), hasBody=(bTop-bBot)>span*0.002;
+      for(let row=0;row<4;row++){
+        const cTop=hi-(row/4)*span, cBot=hi-((row+1)/4)*span, idx=row*4+col;
+        if(k.h>=cBot&&k.l<=cTop) touched[idx]=true;
+        if(hasBody){const ov=Math.min(bTop,cTop)-Math.max(bBot,cBot);if(ov>1e-9)bodyGrid[idx]=true;}
+      }
+    }
+  }
+  const wickRows=[], bodyRows=[];
+  for(let col=0;col<4;col++){
+    let ws=4,we=-1,bs=4,be=-1;
+    for(let row=0;row<4;row++){
+      const idx=row*4+col;
+      if(touched[idx]){ws=Math.min(ws,row);we=Math.max(we,row);}
+      if(bodyGrid[idx]){bs=Math.min(bs,row);be=Math.max(be,row);}
+    }
+    wickRows.push(ws<=we?{s:ws,e:we}:null); bodyRows.push(bs<=be?{s:bs,e:be}:null);
+  }
+  return {wickRows,bodyRows,colHas,touched,bodyGrid};
+}
+
+// ── K-line canvas renderer (from catalog-page.js renderSubjectPreview) ──────
+const PERIOD_LABEL={'15m':'15min','1h':'1h','4h':'4h','1d':'日线','1w':'周线','1M':'月线'};
+function renderKlineCanvas(klines, period){
+  const canvas=document.getElementById('al-kline-canvas');
+  document.getElementById('al-kline-preview-wrap').style.display='block';
+  const ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h); ctx.fillStyle='#0a0b0d'; ctx.fillRect(0,0,w,h);
+  // Column grid
+  ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){const p=(w/4)*i;ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();}
+  const seg=klines.slice(-16);
+  if(seg.length<2) return;
+  const hi=Math.max(...seg.map(k=>k.h)), lo=Math.min(...seg.map(k=>k.l)), span=Math.max(1e-9,hi-lo);
+  const pad=8;
+  const yOf=p=>pad+((hi-p)/span)*(h-pad*2);
+  const step=w/16, bodyW=Math.max(2,step*0.58);
+  for(let i=0;i<seg.length;i++){
+    const k=seg[i], x=i*step+step*0.5;
+    const yo=yOf(k.o), yc=yOf(k.c), yh2=yOf(k.h), yl=yOf(k.l);
+    const up=k.c>=k.o, color=up?'#2acb95':'#e25563';
+    ctx.strokeStyle=color; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(x,yh2); ctx.lineTo(x,yl); ctx.stroke();
+    const top2=Math.min(yo,yc), bh2=Math.max(2,Math.abs(yc-yo));
+    if(up){ ctx.strokeStyle=color; ctx.strokeRect(x-bodyW/2,top2,bodyW,bh2); }
+    else  { ctx.fillStyle=color;   ctx.fillRect(x-bodyW/2,top2,bodyW,bh2); }
+  }
+  ctx.fillStyle='rgba(255,255,255,0.44)';
+  ctx.font='9px monospace';
+  ctx.fillText(`${seg.length} x ${PERIOD_LABEL[period]||period}`, 6, h-6);
+}
+
+// Overlay matched totem semi-transparently on K-line canvas.
+// Dark (Si) cells: subtle black veil. Light (C) cells: subtle white lift.
+// K-line remains fully readable through the overlay.
+function drawTotemOverlay(code){
+  const canvas=document.getElementById('al-kline-canvas');
+  const ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  const cw=w/4, ch=h/4, grid=flatGridByCode(code);
+  for(let row=0;row<4;row++) for(let col=0;col<4;col++){
+    // grid=1 → dark/Si cell → black veil; grid=0 → light/C cell → white lift
+    ctx.fillStyle=grid[row*4+col]?'rgba(0,0,0,0.42)':'rgba(255,255,255,0.16)';
+    ctx.fillRect(col*cw, row*ch, cw, ch);
+  }
+  // Subtle white hairlines marking the 4×4 grid (no color, just structure)
+  ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){
+    ctx.beginPath(); ctx.moveTo(i*cw,0); ctx.lineTo(i*cw,h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*ch); ctx.lineTo(w,i*ch); ctx.stroke();
+  }
+}
+
+// ── Multi-source K-line fetchers (full replica from catalog-page.js) ──────
+const PERIOD_LIMIT={'15m':200,'1h':200,'4h':100,'1d':300,'1w':100,'1M':60};
+const PERIOD_MIN={'1M':8};
+const _lim=p=>PERIOD_LIMIT[p]||100;
+
+async function _fetchOkx(sym,p,lim){
+  const MAP={'15m':'15m','1h':'1H','4h':'4H','1d':'1D','1w':'1W','1M':'1M'};
+  const bar=MAP[p]; if(!bar) throw new Error('OKX period');
+  const r=await fetch(`https://www.okx.com/api/v5/market/history-candles?instId=${sym}&bar=${bar}&limit=${Math.min(lim,100)}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(`OKX ${r.status}`);
+  const j=await r.json(); if(j.code!=='0') throw new Error('OKX '+j.code);
+  return (j.data||[]).reverse().map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}));
+}
+async function _fetchGate(sym,p,lim){
+  const MAP={'15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'7d','1M':'30d'};
+  const iv=MAP[p]; if(!iv) throw new Error('Gate period');
+  const r=await fetch(`https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=${sym}&interval=${iv}&limit=${Math.min(lim,1000)}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(`Gate ${r.status}`);
+  const rows=await r.json(); if(!Array.isArray(rows)||!rows.length) throw new Error('Gate empty');
+  return rows.map(r=>({t:+r[0]*1000,o:+r[5],h:+r[3],l:+r[4],c:+r[2]}));
+}
+async function _fetchHtx(sym,p,lim){
+  const MAP={'15m':'15min','1h':'60min','4h':'4hour','1d':'1day','1w':'1week','1M':'1mon'};
+  const per=MAP[p]; if(!per) throw new Error('HTX period');
+  const r=await fetch(`https://api.huobi.pro/market/history/kline?period=${per}&size=${Math.min(lim,2000)}&symbol=${sym}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(`HTX ${r.status}`);
+  const j=await r.json(); if(j.status!=='ok'||!j.data?.length) throw new Error('HTX empty');
+  return j.data.reverse().map(r=>({t:r.id*1000,o:r.open,h:r.high,l:r.low,c:r.close}));
+}
+async function _fetchBybit(sym,p,lim){
+  const MAP={'15m':'15','1h':'60','4h':'240','1d':'D','1w':'W','1M':'M'};
+  const iv=MAP[p]; if(!iv) throw new Error('Bybit period');
+  const r=await fetch(`https://api.bybit.com/v5/market/kline?category=spot&symbol=${sym}&interval=${iv}&limit=${Math.min(lim,1000)}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(`Bybit ${r.status}`);
+  const j=await r.json(); if(j.retCode!==0) throw new Error('Bybit '+j.retCode);
+  return (j.result?.list||[]).reverse().map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}));
+}
+async function _fetchBinance(sym,p,lim){
+  const MAP={'15m':'15m','1h':'1h','4h':'4h','1d':'1d','1w':'1w','1M':'1M'};
+  const iv=MAP[p]; if(!iv) throw new Error('Binance period');
+  const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${iv}&limit=${Math.min(lim,1000)}`,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok) throw new Error(`Binance ${r.status}`);
+  const rows=await r.json(); if(!rows.length) throw new Error('Binance empty');
+  return rows.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]}));
+}
+async function _fetchStooq(sym,p,lim){
+  const MAP={'15m':'15','1h':'60','4h':'240','1d':'d','1w':'w','1M':'m'};
+  const i2=MAP[p]; if(!i2) throw new Error('stooq period');
+  const direct=`https://stooq.com/q/d/l/?s=${encodeURIComponent(sym)}&i=${i2}`;
+  const proxies=[`https://corsproxy.io/?${encodeURIComponent(direct)}`,`https://api.allorigins.win/raw?url=${encodeURIComponent(direct)}`];
+  let text=null;
+  for(const url of [direct,...proxies]){try{const r=await fetch(url,{signal:AbortSignal.timeout(8000)});if(!r.ok)continue;text=await r.text();if(text&&text.includes(','))break;}catch{}}
+  if(!text) throw new Error('stooq failed');
+  const lines=text.trim().split('\n'); if(lines.length<3) throw new Error('stooq insufficient');
+  const rows=[];
+  for(let idx=1;idx<lines.length;idx++){const parts=lines[idx].split(',');if(parts.length<5)continue;const[date,o,h,l,c]=parts;const t=new Date(date.trim()).getTime();if(!t||isNaN(t))continue;rows.push({t,o:+o,h:+h,l:+l,c:+c});}
+  rows.reverse(); if(rows.length<16) throw new Error('stooq insufficient data');
+  return rows.slice(-lim);
+}
+
+const SUBJECT_SOURCES={
+  BTC:   [p=>_fetchOkx('BTC-USDT',p,_lim(p)), p=>_fetchGate('BTC_USDT',p,_lim(p)), p=>_fetchHtx('btcusdt',p,_lim(p)), p=>_fetchBybit('BTCUSDT',p,_lim(p)), p=>_fetchBinance('BTCUSDT',p,_lim(p))],
+  ETH:   [p=>_fetchOkx('ETH-USDT',p,_lim(p)), p=>_fetchGate('ETH_USDT',p,_lim(p)), p=>_fetchHtx('ethusdt',p,_lim(p)), p=>_fetchBybit('ETHUSDT',p,_lim(p)), p=>_fetchBinance('ETHUSDT',p,_lim(p))],
+  XAUUSD:[p=>_fetchOkx('XAUT-USDT',p,_lim(p)), p=>_fetchGate('PAXG_USDT',p,_lim(p)), p=>_fetchBybit('PAXGUSDT',p,_lim(p)), p=>_fetchHtx('paxgusdt',p,_lim(p)), p=>_fetchBinance('PAXGUSDT',p,_lim(p))],
+  NDX:   [p=>_fetchStooq('^ndx',p,_lim(p))],
+};
+const klineCache=new Map();
+async function fetchKlines(subject, period){
+  const key=`${subject}:${period}`;
+  if(klineCache.has(key)) return klineCache.get(key);
+  const srcs=SUBJECT_SOURCES[subject]||SUBJECT_SOURCES.BTC;
+  let lastErr;
+  for(const s of srcs){try{const r=await s(period);if(r&&r.length>=4){klineCache.set(key,r);return r;}}catch(e){lastErr=e;console.warn('[kline]',e.message);}}
+  throw lastErr||new Error('All sources failed');
+}
+
+// ── Snapshot persistence ──────────────────────────────────────────
+const SNAP_KEY='bitotem_align_snaps_v1';
+let snapData={camera:[],image:[],kline:[]};
+function loadSnaps(){try{const r=JSON.parse(localStorage.getItem(SNAP_KEY));if(r&&typeof r==='object')snapData={camera:r.camera||[],image:r.image||[],kline:r.kline||[]};}catch{}}
+function saveSnaps(){try{localStorage.setItem(SNAP_KEY,JSON.stringify(snapData));}catch{}}
+function addSnap(mode,entry){
+  snapData[mode].unshift(entry);
+  if(snapData[mode].length>30) snapData[mode].length=30;
+  saveSnaps(); renderSnaps(mode);
+}
+function renderSnaps(mode){
+  const el=document.getElementById(`al-${mode}-snaps`);
+  if(!el) return;
+  const list=snapData[mode];
+  if(!list.length){el.innerHTML='<div class="al-snap-empty">No records yet</div>';return;}
+  el.innerHTML=list.map((s,i)=>`
+    <div class="al-snap-item" onclick="alJumpToResult('${s.code}','${mode}',${s.idx})">
+      <span class="al-snap-num">#${list.length-i}</span>
+      <span class="al-snap-code">BT ${s.code}</span>
+      <span class="al-snap-score">${s.scoreLabel}</span>
+      <span class="al-snap-time">${s.time}${s.label?' · '+s.label:''}</span>
+    </div>`).join('');
+}
+function renderAllSnaps(){['camera','image','kline'].forEach(m=>renderSnaps(m));}
+
+// Allow clicking snapshot to jump to detail
+window.alJumpToResult=function(code){
+  window.location.href=`totem-detail.html?id=${code}`;
+};
+
+// ── Tab switching ─────────────────────────────────────────────────
+let _activeTab = 'camera';
+window.alSwitchTab = function(name) {
+  if (name === _activeTab) return;
+  // Fade out current panel
+  const curPanel = document.getElementById('al-panel-' + _activeTab);
+  if (curPanel) {
+    curPanel.classList.remove('visible');
+    setTimeout(function() {
+      curPanel.classList.remove('active');
+      // Activate new panel
+      const nextPanel = document.getElementById('al-panel-' + name);
+      if (nextPanel) {
+        nextPanel.classList.add('active');
+        requestAnimationFrame(function() {
+          requestAnimationFrame(function() { nextPanel.classList.add('visible'); });
+        });
+      }
+    }, 300);
+  }
+  // Update tab button states
+  document.querySelectorAll('.al-tab').forEach(function(btn) {
+    const isActive = btn.id === 'al-tab-' + name;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+  _activeTab = name;
+  // Auto-load K-LINE on first visit to that tab
+  if (name === 'kline' && typeof window._triggerKlineLoad === 'function') {
+    setTimeout(window._triggerKlineLoad, 320); // wait for panel fade-in, auto-load
+  }
+};
+
+// ── Result display ────────────────────────────────────────────────
+let _mosaicGrid     = null; // 256-element bool array (16×16 B&W binary)
+let _bgGrayData     = null; // 256-element 0-255 grayscale for card background
+let _alignTimestamp = null; // Date captured at alignment time
+let _alignSnapMode  = null; // 'camera'|'image'|'kline'
+
+// ── Mosaic helpers ──
+function _binarize16(px) {
+  // accepts raw Uint8ClampedArray pixel data OR canvas 2d context
+  if (px.getImageData) px = px.getImageData(0,0,16,16).data;
+  const lum = Array.from({length:256},(_,i)=>px[i*4]);
+  const thresh = [...lum].sort((a,b)=>a-b)[128];
+  return lum.map(v=>v<thresh);
+}
+function _buildMosaicFromPhoto(src) {
+  const sw=src.videoWidth||src.naturalWidth||src.width||320;
+  const sh=src.videoHeight||src.naturalHeight||src.height||320;
+  const sz=Math.min(sw,sh), ox=(sw-sz)/2, oy=(sh-sz)/2;
+  const tc=document.createElement('canvas'); tc.width=tc.height=16;
+  const tx=tc.getContext('2d');
+  tx.filter='grayscale(1)'; tx.drawImage(src,ox,oy,sz,sz,0,0,16,16); tx.filter='none';
+  const px=tx.getImageData(0,0,16,16).data;
+  _bgGrayData=Array.from({length:256},(_,i)=>px[i*4]); // capture raw gray
+  return _binarize16(px);
+}
+function _buildMosaicFromModel(model) {
+  const src=model.bodyGrid||model.touched;
+  const g=new Array(256).fill(false);
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++) if(src[r*4+c])
+    for(let dr=0;dr<4;dr++) for(let dc=0;dc<4;dc++) g[(r*4+dr)*16+(c*4+dc)]=true;
+  return g;
+}
+function _renderMosaicOnCanvas(cnv,grid256) {
+  const ctx=cnv.getContext('2d'), W=cnv.width, H=cnv.height;
+  const bw=W/16, bh=H/16;
+  ctx.fillStyle='#050505'; ctx.fillRect(0,0,W,H);
+  for(let r=0;r<16;r++) for(let c=0;c<16;c++){
+    ctx.fillStyle=grid256[r*16+c]?'#efefef':'#0c0c0c';
+    ctx.fillRect(c*bw, r*bh, bw, bh);
+  }
+}
+
+// ── Verdict / rarity text ──
+function _generateVerdict(code, alignCount, snapMode) {
+  const idx=parseInt(code,10), item=getCache()[idx];
+  const r=getRarities(), frac=calcItemRarity(item,r);
+  const {dark,lr,ud,trends}=item;
+  if(alignCount===1) return 'First contact. No coordinates existed here before yours.';
+  if(dark>=14) return 'Maximum density. You aligned with a structure that absorbs everything.';
+  if(dark<=4)  return 'Minimal presence. You found a signal in near-silence.';
+  if(lr&&ud)   return 'Bilateral symmetry across both axes. The rarest structural form.';
+  if(lr)       return 'Your input mirrors itself left to right. The system confirmed it.';
+  if(ud)       return 'Top and bottom collapse into one. This structure holds no preference for direction.';
+  if(trends.absRising)  return 'Pure ascent encoded. You aligned on an unbroken rise.';
+  if(trends.absFalling) return 'Full descent compressed. The lowest coordinate has a name.';
+  if(trends.relRising)  return 'You saw upward movement where others saw noise.';
+  if(trends.relFalling) return 'A falling signal, held in structure. Your coordinate captures the descent.';
+  if(snapMode==='kline') return 'Market structure compressed to its irreducible form. This is the coordinate.';
+  if(snapMode==='camera') return 'You held your world to a mirror and found its finite form.';
+  return 'You compressed the external world into a fixed address. The system recorded it.';
+}
+function _generateRarityText(code) {
+  const idx=parseInt(code,10), item=getCache()[idx], r=getRarities();
+  const darkPct=(r.dark[item.dark]/10000*100).toFixed(1);
+  const sym=item.lr||item.ud||item.r180||item.diag||item.antiDiag;
+  return sym ? `${darkPct}% density frequency · Symmetric structure`
+             : `${darkPct}% density frequency`;
+}
+function _formatTimestamp(d) {
+  d=d||new Date(); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} · ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function _getModeStr() {
+  let inv='0';
+  try{inv=sessionStorage.getItem('bitotem-invert')||localStorage.getItem('bitotem-invert')||'0';}catch{}
+  return inv==='1'?'C 1 · Si 0':'C 0 · Si 1';
+}
+// Canvas word-wrap for share card
+function _wrapText(ctx,text,x,y,maxW,lh){
+  const words=text.split(' '); let line='', cy=y;
+  for(const w of words){
+    const t=line?(line+' '+w):w;
+    if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,cy);cy+=lh;line=w;}
+    else line=t;
+  }
+  if(line) ctx.fillText(line,x,cy);
+  return cy;
+}
+
+// ── alignDB — per-totem alignment data layer ─────────────────────────────────
+// Frontend-only now (localStorage). Backend swap: replace _db.record() and
+// _db.getStats() internals with fetch() calls; the callers don't change.
+//
+// localStorage schema (key: 'bitotem_totem_stats_v1'):
+//   { totems: { "8889": { n: 5, first: 1712000000000, last: 1712000000000 } },
+//     events: [ { code, method, ts, sid } ]  ← kept for future backend sync
+//   }
+const alignDB = (() => {
+  const KEY   = 'bitotem_totem_stats_v1';
+  const SID_K = 'bitotem_session_id';
+
+  // Anonymous session ID — stays stable per browser, sent to backend later
+  function _sid() {
+    try {
+      let s = localStorage.getItem(SID_K);
+      if (!s) { s = Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem(SID_K, s); }
+      return s;
+    } catch { return 'anon'; }
+  }
+
+  function _load() {
+    try { const r = JSON.parse(localStorage.getItem(KEY)); return r && r.totems ? r : { totems: {}, events: [] }; }
+    catch { return { totems: {}, events: [] }; }
+  }
+  function _save(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} }
+
+  return {
+    // Record a new alignment. Returns { rank, isFirst } for this totem on this device.
+    // Also writes to BitotemAlignment (alignment.js) for C/Si global counts + per-totem records.
+    // TODO (backend): POST /api/align { code, method, ts, sid } → server returns real rank
+    record(code, method) {
+      const db  = _load();
+      const now = Date.now();
+      const rec = db.totems[code] || { n: 0, first: now, last: now };
+      rec.n++;
+      rec.last = now;
+      if (!rec.first) rec.first = now;
+      db.totems[code] = rec;
+      db.events.push({ code, method, ts: now, sid: _sid() });
+      if (db.events.length > 500) db.events = db.events.slice(-500);
+      _save(db);
+      // ── Also write to BitotemAlignment for C/Si aligner counts + global counter ──
+      if (window.BitotemAlignment) {
+        window.BitotemAlignment.submitAlignment({ totemId: code, method, agentType: 'carbon' });
+      }
+      return { rank: rec.n, isFirst: rec.n === 1 };
+    },
+
+    // Get stats for a totem without recording. Returns { rank } (0 = never aligned here).
+    // TODO (backend): GET /api/totem/:code/stats → { rank, totalAligners, rarity }
+    getStats(code) {
+      const db = _load();
+      const rec = db.totems[code];
+      return { rank: rec ? rec.n : 0, isFirst: rec ? rec.n === 1 : false };
+    },
+
+    // All recorded events (for future batch-sync to backend)
+    pendingEvents() { return _load().events; }
+  };
+})();
+
+function _ordinal(n) {
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+// ── Draw totem onto a canvas context ──
+function _drawTotemOnCanvas(ctx, grid16, x, y, cellSize, gap) {
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+    ctx.fillStyle = grid16[row*4+col] ? '#FFFFFF' : 'rgba(255,255,255,0.04)';
+    ctx.fillRect(x + col*(cellSize+gap), y + row*(cellSize+gap), cellSize, cellSize);
+  }
+}
+
+// ── Card rendering: deterministic border helpers ─────────────────────────────
+function _mmh3(key, seed) {
+  seed = (seed || 0) >>> 0;
+  let h = seed, len = key.length;
+  for (let i = 0; i < len - (len % 4); i += 4) {
+    let k = (key.charCodeAt(i)&0xff)|((key.charCodeAt(i+1)&0xff)<<8)|
+            ((key.charCodeAt(i+2)&0xff)<<16)|((key.charCodeAt(i+3)&0xff)<<24);
+    k=Math.imul(k,0xcc9e2d51)|0; k=(k<<15)|(k>>>17); k=Math.imul(k,0x1b873593)|0;
+    h^=k; h=(h<<13)|(h>>>19); h=(Math.imul(h,5)+0xe6546b64)|0;
+  }
+  let tail=0; const r=len&3, ts=len-r;
+  if(r>=3)tail^=(key.charCodeAt(ts+2)&0xff)<<16;
+  if(r>=2)tail^=(key.charCodeAt(ts+1)&0xff)<<8;
+  if(r>=1){tail^=key.charCodeAt(ts)&0xff;tail=Math.imul(tail,0xcc9e2d51)|0;
+    tail=(tail<<15)|(tail>>>17);tail=Math.imul(tail,0x1b873593)|0;h^=tail;}
+  h^=len; h^=h>>>16; h=Math.imul(h,0x85ebca6b)|0; h^=h>>>13;
+  h=Math.imul(h,0xc2b2ae35)|0; h^=h>>>16; return h>>>0;
+}
+function _borderDigits(seed, N) {
+  const out=[];
+  for(let ctr=0; out.length<N; ctr++){
+    let v=_mmh3(seed, ctr);
+    for(let i=0; i<9&&out.length<N; i++){out.push(v%10); v=Math.floor(v/10);}
+  }
+  return out;
+}
+// BCOS fill for border: 4 sub-layers (0=innermost, 3=outermost)
+const _BD_DS=[0,1,2,3,0,1,2,0,1,0];
+const _BD_DE=[0,1,2,3,1,2,3,2,3,3];
+function _bcosBorderFill(d) {
+  d=Math.min(9,Math.max(0,d));
+  return [0,1,2,3].map(i=>i>=_BD_DS[d]&&i<=_BD_DE[d]);
+}
+// Innermost=#000, each outer layer +20% white
+function _borderLayerColor(lyr){ const g=Math.round(51*lyr); return `rgb(${g},${g},${g})`; }
+// Timezone abbreviation for display + seed
+function _tzAbbr(){
+  try{return Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(new Date())
+    .find(p=>p.type==='timeZoneName')?.value||'UTC';}catch{return 'UTC';}
+}
+function _totemRarePct(code){
+  try{const it=getCache()[parseInt(code,10)],r=getRarities();
+    return (r.dark[it.dark]/100).toFixed(1);}catch{return '5.0';}
+}
+
+// ── Generate 1:1 share card canvas ───────────────────────────────────────────
+// Layout: inner 16×16 mosaic (mCell=54px each).
+// Border = 1 mini-totem deep on all four sides. Each mini-totem = 27×27px
+// (= mCell/2), containing a 4×4 BCOS pattern (6.75px per BCOS cell).
+// Card = 2*27 + 16*54 = 54 + 864 = 918px × 918px.
+// Per side: top/bottom = 34 mini-totems (incl. corners), left/right = 32 (excl.).
+// This gives 32格+2角 per side — 1/16 of the previous mini-totem AREA.
+function generateShareCard(code, alignCount) {
+  // ── Dimensions ─────────────────────────────────────────────────────
+  const mCell = 54;             // inner mosaic cell (integer px)
+  const bMini = mCell / 2;      // mini-totem size = 27px (1/4 linear of prior)
+  const bBand = bMini;          // border band = 1 mini-totem deep = 27px
+  const inner = 16 * mCell;     // inner mosaic = 864px
+  const W = bBand * 2 + inner;  // 918px total
+  const H = W;                  // 1:1
+  const ox = bBand;             // inner mosaic x-offset = 27
+  const oy = bBand;             // inner mosaic y-offset = 27
+  const cnv = document.createElement('canvas');
+  cnv.width = W; cnv.height = H;
+  const ctx = cnv.getContext('2d');
+
+  // ── 1. Black background ──────────────────────────────────────────────────
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  // ── 2. Inner 16×16 mosaic background (starts at ox,oy) ──────────────────
+  for (let row = 0; row < 16; row++) {
+    for (let col = 0; col < 16; col++) {
+      let gray;
+      if (_bgGrayData) {
+        gray = _bgGrayData[row * 16 + col];
+        // Radial vignette, cap at 120 for totem contrast
+        const t = Math.min(Math.sqrt((col-7.5)**2+(row-7.5)**2) / (7.5*Math.SQRT2), 1);
+        gray = Math.min(120, Math.round(gray * (1 - t * t * 0.60)));
+      } else {
+        const t = Math.min(Math.sqrt((col+0.5-8)**2+(row+0.5-8)**2) / (8*Math.SQRT2), 1);
+        gray = Math.round(120 * (1 - t * t));
+      }
+      ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
+      // Integer coords → no sub-pixel gaps
+      ctx.fillRect(ox + col * mCell, oy + row * mCell, mCell, mCell);
+    }
+  }
+
+  // ── 3. Layout constants (in inner-mosaic row units) ──────────────────────
+  const totemR0  = 4;   // inner rows 4-11 → card center (4 above, 4 below + borders)
+  const codeRow  = 3;
+  const verdictR = 12;
+  const slabR    = 13;
+  const alignR   = 14;
+  const barR     = 15;
+
+  // ── 4. Main totem (rows 4-11, cols 4-11 of inner mosaic) ────────────────
+  const g16    = flatGridByCode(code);
+  const tc     = mCell * 2;              // each 4×4 totem cell = 2×2 inner cells = 108px
+  const tsx    = ox + 4 * mCell;         // 324px from card left
+  const tsy    = oy + totemR0 * mCell;   // 324px from card top
+  const totemPx = 8 * mCell;             // 432px
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(tsx, tsy, totemPx, totemPx); // solid black base
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    if (g16[r*4+c]) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(tsx + c*tc, tsy + r*tc, tc, tc);
+    }
+  }
+
+  // ── 5. Code (#XXXX, 1 row above totem) ──────────────────────────────────
+  const codeFsz = Math.round(mCell * 0.72);
+  ctx.font = `300 ${codeFsz}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const codeY = oy + (codeRow + 0.5) * mCell;
+  ctx.fillText('#', ox + 5.5 * mCell, codeY);
+  for (let i = 0; i < 4; i++) ctx.fillText(code[i], ox + (6.5+i)*mCell, codeY);
+
+  // ── 6. Verdict ───────────────────────────────────────────────────────────
+  const verdict = _generateVerdict(code, alignCount, _alignSnapMode || '');
+  ctx.font = `300 ${Math.round(mCell*0.26)}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`\u201C${verdict}\u201D`, W/2, oy + (verdictR+0.5)*mCell);
+
+  // ── 7. Timestamp slab (stone tablet, width = text + padding) ────────────
+  const slabHt   = Math.round(mCell * 0.60);
+  const slabY2   = oy + slabR * mCell + Math.round((mCell - slabHt) / 2);
+  const ts2      = _alignTimestamp || new Date();
+  const p2       = n => String(n).padStart(2,'0');
+  const MONTHS   = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const slabText = `${p2(ts2.getHours())}:${p2(ts2.getMinutes())}:${p2(ts2.getSeconds())} ${_tzAbbr()} \u00B7 ${MONTHS[ts2.getMonth()]} ${ts2.getDate()} ${ts2.getFullYear()}`;
+  const slabFsz  = Math.round(slabHt * 0.43);
+  ctx.font = `400 ${slabFsz}px Georgia,serif`;
+  const slabW2   = Math.round(ctx.measureText(slabText).width + 32);
+  const slabX2   = Math.round((W - slabW2) / 2);
+  ctx.fillStyle = '#e8e8e8';
+  ctx.fillRect(slabX2, slabY2, slabW2, slabHt);
+  try {
+    const idata = ctx.getImageData(slabX2, slabY2, slabW2, slabHt);
+    for (let pi = 0; pi < idata.data.length; pi += 4) {
+      const n = (Math.random()-0.5)*20;
+      idata.data[pi]   = Math.min(255,Math.max(0,idata.data[pi]+n));
+      idata.data[pi+1] = Math.min(255,Math.max(0,idata.data[pi+1]+n));
+      idata.data[pi+2] = Math.min(255,Math.max(0,idata.data[pi+2]+n));
+    }
+    ctx.putImageData(idata, slabX2, slabY2);
+  } catch(e) {}
+  const mk = slabHt * 0.30;
+  ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(1.5, slabHt*0.034);
+  for (const [x2,y2,dx,dy] of [
+    [slabX2,slabY2,1,1],[slabX2+slabW2,slabY2,-1,1],
+    [slabX2,slabY2+slabHt,1,-1],[slabX2+slabW2,slabY2+slabHt,-1,-1]
+  ]) {
+    ctx.beginPath(); ctx.moveTo(x2+dx*mk,y2); ctx.lineTo(x2,y2); ctx.lineTo(x2,y2+dy*mk);
+    ctx.stroke();
+  }
+  ctx.font = `400 ${slabFsz}px Georgia,serif`;
+  ctx.fillStyle = '#111111';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(slabText, W/2, slabY2 + slabHt/2);
+
+  // ── 8. Aligner row ───────────────────────────────────────────────────────
+  const rarePct = _totemRarePct(code);
+  ctx.font = `300 ${Math.round(mCell*0.22)}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`YOU ARE #${alignCount} ALIGNER OF THIS TOTEM \u00B7 TOP ${rarePct}%`,
+    W/2, oy + (alignR+0.5)*mCell);
+
+  // ── 9. Bottom bar (aligned to inner mosaic edges) ────────────────────────
+  const item3   = getCache()[parseInt(code,10)];
+  const siCount = item3 ? item3.dark : 8;
+  const cCount  = 16 - siCount;
+  const barType = (() => {
+    if (!item3) return 'COMPLEX';
+    const {dark,lr,ud,r180,trends} = item3;
+    if (lr&&ud) return 'BILATERAL SYM';
+    if (r180)   return 'ROTATIONAL SYM';
+    if (lr)     return 'MIRROR SYM';
+    if (ud)     return 'VERTICAL SYM';
+    if (trends&&trends.absRising)  return 'ASCENDING';
+    if (trends&&trends.absFalling) return 'DESCENDING';
+    if (dark===8) return 'OSCILLATING';
+    if (dark>=12) return 'DENSE';
+    if (dark<=4)  return 'SPARSE';
+    return 'COMPLEX';
+  })();
+  const barFsz = Math.max(10, Math.round(mCell * 0.195));
+  ctx.font = `300 ${barFsz}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.textBaseline = 'middle';
+  const barCY = oy + (barR + 0.5) * mCell;
+  const barL  = ox + mCell * 0.3;           // align to inner mosaic left
+  const barR2 = ox + inner - mCell * 0.3;   // align to inner mosaic right
+  ctx.textAlign = 'left';  ctx.fillText(`RANK ${alignCount}`, barL, barCY);
+  ctx.textAlign = 'center';
+  ctx.fillText(`${siCount}/16 \u00B7 ${barType} \u00B7 C ${cCount} \u00B7 Si ${siCount}`,W/2,barCY);
+  ctx.textAlign = 'right'; ctx.fillText('BITOTEM.COM', barR2, barCY);
+
+  // ── 10. BITOTEM watermark (inside inner mosaic, row 0 top-left) ──────────
+  ctx.font = `300 ${Math.round(mCell*0.28)}px "IBM Plex Mono",monospace`;
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('BITOTEM', ox + mCell*0.15, oy + mCell*0.42);
+
+  // ── 11. Border mini-totems (4×4 BCOS, clockwise, outside the 16-grid) ───
+  // Each mini-totem = 27×27px = 4×4 BCOS cells × 6.75px each.
+  // Border band = 1 mini-totem deep (27px). Card = 918px.
+  // Top/bottom: 34 mini-totems (incl. corners). Left/right: 32 (excl. corners).
+  // Coloring:
+  //   white/unfilled cell → always #FFFFFF
+  //   dark/filled cell    → gray = (3 - layer) * 51
+  //   layer: top=row, bottom=3-row, left=col, right=3-col  (0=outer/light, 3=inner/dark)
+  const nTop  = Math.round(W / bMini);              // 34
+  const nSide = Math.round((H - 2*bMini) / bMini);  // 32
+  const bc    = bMini / 4;   // 6.75px per BCOS cell (float handled with Math.round)
+  const d3   = _alignTimestamp || new Date();
+  const p3   = n => String(n).padStart(2,'0');
+  const seed3 = `${code}-${p3(d3.getHours())}${p3(d3.getMinutes())}${p3(d3.getSeconds())}-${_tzAbbr()}-${d3.getFullYear()}${p3(d3.getMonth()+1)}${p3(d3.getDate())}`;
+  const totalDig = (nTop*2 + nSide*2) * 4 + 16;
+  const bDig = _borderDigits(seed3, totalDig);
+
+  function drawMiniTotem(tx, ty, di, edge) {
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const d = bDig[di + col] % 10;
+        const isFilled = (row >= _BD_DS[d] && row <= _BD_DE[d]);
+        let layer;
+        if      (edge === 'top')    layer = row;
+        else if (edge === 'bottom') layer = 3 - row;
+        else if (edge === 'left')   layer = col;
+        else                        layer = 3 - col; // right
+        ctx.fillStyle = isFilled ? '#FFFFFF' : `rgb(${(3-layer)*51},${(3-layer)*51},${(3-layer)*51})`;
+        // Use Math.round to avoid sub-pixel gaps with float cell size
+        const px = Math.round(tx + col * bc);
+        const py = Math.round(ty + row * bc);
+        const pw = Math.round(tx + (col+1)*bc) - px;
+        const ph = Math.round(ty + (row+1)*bc) - py;
+        ctx.fillRect(px, py, pw, ph);
+      }
+    }
+  }
+
+  let di = 0;
+  // Top (L→R, includes corners)
+  for (let i = 0; i < nTop; i++)  { drawMiniTotem(i*bMini, 0, di, 'top');                 di += 4; }
+  // Right (T→B, excludes corners)
+  for (let j = 0; j < nSide; j++) { drawMiniTotem(W-bMini, bMini+j*bMini, di, 'right');   di += 4; }
+  // Bottom (R→L, includes corners)
+  for (let i = nTop-1; i >= 0; i--) { drawMiniTotem(i*bMini, H-bMini, di, 'bottom');      di += 4; }
+  // Left (B→T, excludes corners)
+  for (let j = nSide-1; j >= 0; j--) { drawMiniTotem(0, bMini+j*bMini, di, 'left');       di += 4; }
+
+  return cnv;
+}
+
+// ── Draw totem on the on-screen result canvas ──
+function _renderResultCanvas(code) {
+  const cnv = document.getElementById('al-rs-canvas');
+  if (!cnv) return;
+  const ctx = cnv.getContext('2d');
+  const W = cnv.width, H = cnv.height;
+  ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, W, H);
+  const cw = W/4, ch = H/4, g = flatGridByCode(code);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    ctx.fillStyle = g[r*4+c] ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.04)';
+    ctx.fillRect(c*cw+1, r*ch+1, cw-2, ch-2);
+  }
+}
+
+// ── Compression process animation ──
+function _renderCompressAnim(model, code) {
+  const row = document.getElementById('al-compress-row');
+  if (!row) return;
+
+  // Reset steps
+  ['cp-step-0','cp-step-1','cp-step-2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('in'); }
+  });
+  row.classList.remove('visible');
+
+  // Step 0: draw input thumbnail on canvas
+  const inputCnv = document.getElementById('al-compress-input');
+  if (inputCnv) {
+    const ctx = inputCnv.getContext('2d');
+    const W = inputCnv.width, H = inputCnv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, W, H);
+    const cells = model.bodyGrid || model.touched;
+    if (cells && cells.length >= 16) {
+      const cw = W / 4, ch = H / 4;
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = cells[r*4+c] ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.06)';
+          ctx.fillRect(c*cw+1, r*ch+1, cw-2, ch-2);
+        }
+    } else {
+      // Photographic input: draw gradient placeholder
+      const grad = ctx.createLinearGradient(0,0,W,H);
+      grad.addColorStop(0,'rgba(255,255,255,0.15)');
+      grad.addColorStop(1,'rgba(255,255,255,0.04)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,W,H);
+    }
+  }
+
+  // Step 1: build BCOS column indicator
+  const grid16 = flatGridByCode(code);
+  for (let col = 0; col < 4; col++) {
+    const colEl = document.getElementById(`cp-col-${col}`);
+    if (!colEl) continue;
+    colEl.innerHTML = '';
+    for (let row2 = 0; row2 < 4; row2++) {
+      const cell = document.createElement('div');
+      cell.className = 'al-compress-cell' + (grid16[row2*4+col] ? ' on' : '');
+      colEl.appendChild(cell);
+    }
+  }
+
+  // Step 2: matched mini grid
+  const miniEl = document.getElementById('al-compress-mini');
+  if (miniEl) {
+    miniEl.innerHTML = '';
+    grid16.forEach(v => {
+      const c = document.createElement('div');
+      c.className = 'al-compress-mini-cell' + (v ? ' on' : '');
+      miniEl.appendChild(c);
+    });
+  }
+  const cpLabel = document.getElementById('cp-match-label');
+  if (cpLabel) cpLabel.textContent = '#' + code;
+
+  // Staggered reveal
+  row.classList.add('visible');
+  const delays = [0, 220, 480];
+  ['cp-step-0','cp-step-1','cp-step-2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) setTimeout(() => el.classList.add('in'), delays[i]);
+  });
+}
+
+function buildMiniGrid(elId, cells16){
+  const el=document.getElementById(elId); if(!el) return; el.innerHTML='';
+  for(let i=0;i<16;i++){const c=document.createElement('div');c.className='al-mini-cell'+(cells16[i]?' on':'');el.appendChild(c);}
+}
+
+function showResult(model, code, score, snapMode, snapLabel){
+  // Capture alignment time and mode globally (used by generateShareCard)
+  _alignTimestamp = new Date();
+  _alignSnapMode  = snapMode;
+
+  // Record this alignment in the per-totem store and get the rank for this totem
+  const { rank: alignCount } = alignDB.record(code, snapMode);
+
+  // Render 1:1 preview card and display it in the modal
+  const card1x1 = generateShareCard(code, alignCount);
+  const previewCnv = document.getElementById('al-rs-preview-cnv');
+  if (previewCnv) {
+    previewCnv.width  = card1x1.width;
+    previewCnv.height = card1x1.height;
+    previewCnv.getContext('2d').drawImage(card1x1, 0, 0);
+  }
+
+  // Explore button
+  const exploreBtn = document.getElementById('al-rs-explore-btn');
+  if (exploreBtn) {
+    exploreBtn.textContent = `EXPLORE #${code} →`;
+    exploreBtn.href = `totem-detail.html?id=${code}`;
+  }
+
+  // Wire save button (1:1 only)
+  const saveBtn = document.getElementById('al-rs-save-btn');
+  if (saveBtn) saveBtn.onclick = () => {
+    const card = generateShareCard(code, alignCount);
+    const a = document.createElement('a');
+    a.download = `bitotem-${code}.png`;
+    a.href = card.toDataURL('image/png');
+    a.click();
+  };
+
+  // Show modal
+  document.getElementById('al-result-screen').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Save snapshot
+  addSnap(snapMode, {code, scoreLabel:`误差 ${score.toFixed(2)}`, time:new Date().toLocaleString(), label:snapLabel||'', idx:snapData[snapMode].length});
+}
+function setComputing(on){document.getElementById('al-computing').classList.toggle('on',on);}
+// method map: snapMode → alignment method name
+const SNAP_TO_METHOD = { camera:'camera', image:'image', kline:'kline' };
+
+async function runMatch(model, snapMode, snapLabel){
+  setComputing(true);
+  document.getElementById('al-result-screen')?.classList.remove('open');
+  await new Promise(r=>setTimeout(r,20));
+  const result=searchMostSimilar(model);
+  setComputing(false);
+  showResult(model, result.code, result.score, snapMode, snapLabel);
+  // Write alignment record
+  try {
+    const BA = window.BitotemAlignment;
+    if (BA) BA.submitAlignment({
+      totemId:   parseInt(result.code, 10),
+      method:    SNAP_TO_METHOD[snapMode] || snapMode,
+      label:     snapLabel || '',
+      agentType: BA.detectAgentType(),
+    });
+  } catch {}
+  return result.code;
+}
+
+// Reset — close result screen and clear state
+document.getElementById('al-reset-btn').addEventListener('click',()=>{
+  const screen = document.getElementById('al-result-screen');
+  screen.classList.remove('open');
+  document.body.style.overflow = '';
+  imgModel=null; klineModel=null;
+  document.getElementById('al-img-match-btn').disabled=true;
+  document.getElementById('al-kline-match-btn').disabled=true;
+  document.getElementById('al-img-preview-wrap').style.display='none';
+  document.getElementById('al-kline-preview-wrap').style.display='none';
+  // reset image upload zone
+  const imgQg=document.getElementById('al-img-quad-grid');
+  if(imgQg) imgQg.classList.remove('active');
+  const imgIdle=document.getElementById('al-img-idle');
+  if(imgIdle) imgIdle.style.display='';
+  const uploadZone=document.getElementById('al-upload-zone');
+  if(uploadZone) uploadZone.classList.remove('has-image');
+  const imgInput2=document.getElementById('al-img-input');
+  if(imgInput2) imgInput2.value='';
+  document.getElementById('al-kline-status').textContent='';
+  // reset camera extract preview
+  document.getElementById('al-cam-extract-wrap').style.display='none';
+  document.getElementById('al-cam-status').textContent='';
+});
+
+// ── CAMERA ───────────────────────────────────────────────────────
+const video=document.getElementById('al-video');
+const camCanvas=document.getElementById('al-cam-canvas');
+const camStartBtn=document.getElementById('al-cam-start-btn');
+const camCaptureBtn=document.getElementById('al-cam-capture-btn');
+let camStream=null;
+
+/* ── 4-panel adaptive quad view ── */
+let _quadRafId=null, _quadMatchId=null, _quadLastTs=0;
+let _quadCode=null, _quadGrid=null;
+const _quadTiny=(()=>{const c=document.createElement('canvas');c.width=c.height=16;return c;})();
+
+/* Si mode: dark bg, white=filled */
+function _drawTotemPanel(canvasId,grid,code){
+  const cnv=document.getElementById(canvasId);
+  if(!cnv) return;
+  const ctx=cnv.getContext('2d'), W=cnv.width, H=cnv.height;
+  ctx.fillStyle='#050505'; ctx.fillRect(0,0,W,H);
+  const cw=W/4, ch=H/4;
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+    ctx.fillStyle=grid[r*4+c]?'rgba(255,255,255,0.92)':'rgba(255,255,255,0.04)';
+    ctx.fillRect(c*cw+1, r*ch+1, cw-2, ch-2);
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.10)'; ctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){
+    ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*ch);ctx.lineTo(W,i*ch);ctx.stroke();
+  }
+  if(code){
+    ctx.font='600 9px "IBM Plex Mono",monospace';
+    ctx.fillStyle='rgba(255,255,255,0.38)';
+    ctx.textAlign='center';
+    ctx.fillText('#'+code, W/2, H-5);
+  }
+}
+
+/* C mode: light bg, dark=filled (inverted logic) */
+function _drawTotemPanelInv(canvasId,grid,code){
+  const cnv=document.getElementById(canvasId);
+  if(!cnv) return;
+  const ctx=cnv.getContext('2d'), W=cnv.width, H=cnv.height;
+  ctx.fillStyle='rgba(236,236,236,1)'; ctx.fillRect(0,0,W,H);
+  const cw=W/4, ch=H/4;
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+    ctx.fillStyle=grid[r*4+c]?'rgba(8,8,8,0.90)':'rgba(200,200,200,0.40)';
+    ctx.fillRect(c*cw+1, r*ch+1, cw-2, ch-2);
+  }
+  ctx.strokeStyle='rgba(0,0,0,0.10)'; ctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){
+    ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*ch);ctx.lineTo(W,i*ch);ctx.stroke();
+  }
+  if(code){
+    ctx.font='600 9px "IBM Plex Mono",monospace';
+    ctx.fillStyle='rgba(0,0,0,0.32)';
+    ctx.textAlign='center';
+    ctx.fillText('#'+code, W/2, H-5);
+  }
+}
+
+function _quadRenderFrame(ts){
+  if(!camStream) return;
+  if(ts-_quadLastTs>66 && video.videoWidth>0){ // ~15fps
+    _quadLastTs=ts;
+    const sz=Math.min(video.videoWidth,video.videoHeight);
+    const sx=(video.videoWidth-sz)/2, sy=(video.videoHeight-sz)/2;
+
+    /* TL: original color */
+    const rc=document.getElementById('al-quad-raw');
+    rc.getContext('2d').drawImage(video,sx,sy,sz,sz,0,0,rc.width,rc.height);
+
+    /* TR: 16×16 pixelated B&W */
+    const tx=_quadTiny.getContext('2d');
+    tx.filter='grayscale(1) contrast(1.20)';
+    tx.drawImage(video,sx,sy,sz,sz,0,0,16,16);
+    tx.filter='none';
+    const pc=document.getElementById('al-quad-pixel');
+    pc.width=16; pc.height=16;
+    pc.getContext('2d').drawImage(_quadTiny,0,0);
+
+    /* BL: inverted totem (C mode) */
+    if(_quadGrid) _drawTotemPanelInv('al-quad-totem-inv',_quadGrid,_quadCode);
+
+    /* BR: matched totem (Si mode) */
+    if(_quadGrid) _drawTotemPanel('al-quad-totem',_quadGrid,_quadCode);
+  }
+  _quadRafId=requestAnimationFrame(_quadRenderFrame);
+}
+
+function startLiveAnalysis(){
+  const qg=document.getElementById('al-quad-grid');
+  if(qg) qg.classList.add('active');
+  _quadRafId=requestAnimationFrame(_quadRenderFrame);
+
+  /* Match every 900ms */
+  _quadMatchId=setInterval(()=>{
+    if(!camStream||video.videoWidth===0) return;
+    try{
+      const model=extractBrightnessGrid(video);
+      const result=searchMostSimilar(model);
+      _quadCode=result.code;
+      _quadGrid=flatGridByCode(result.code);
+    }catch(_){}
+  },900);
+}
+
+function stopLiveAnalysis(){
+  if(_quadRafId){cancelAnimationFrame(_quadRafId);_quadRafId=null;}
+  if(_quadMatchId){clearInterval(_quadMatchId);_quadMatchId=null;}
+  _quadGrid=null; _quadCode=null;
+  const qg=document.getElementById('al-quad-grid');
+  if(qg) qg.classList.remove('active');
+}
+
+function stopCamera(){
+  stopLiveAnalysis();
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  video.srcObject=null; video.style.display='none';
+  video.classList.remove('live');
+  document.getElementById('al-cam-idle').style.display='flex';
+  const _idleLbl = document.getElementById('al-cam-idle-label');
+  if (_idleLbl) _idleLbl.textContent='TAP TO START CAMERA';
+  camCaptureBtn.disabled=true;
+  camStartBtn.textContent='START CAMERA';
+  camStartBtn.dataset.on='';
+}
+camStartBtn.addEventListener('click',async()=>{
+  if(camStartBtn.dataset.on==='1'){stopCamera();return;}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    video.srcObject=camStream; video.style.display='block';
+    video.classList.add('live');
+    document.getElementById('al-cam-idle').style.display='none';
+    camCaptureBtn.disabled=false;
+    camStartBtn.textContent='STOP CAMERA'; camStartBtn.dataset.on='1';
+    startLiveAnalysis();
+  }catch(e){
+    const _lbl=document.getElementById('al-cam-idle-label');
+    if(_lbl) _lbl.textContent='CAMERA DENIED';
+    document.getElementById('al-cam-idle').style.display='flex';
+  }
+});
+camCaptureBtn.addEventListener('click',async()=>{
+  // 1. Capture video frame into hidden canvas
+  const ctx=camCanvas.getContext('2d');
+  const sz=Math.min(video.videoWidth,video.videoHeight);
+  ctx.drawImage(video,(video.videoWidth-sz)/2,(video.videoHeight-sz)/2,sz,sz,0,0,320,320);
+  _mosaicGrid=_buildMosaicFromPhoto(camCanvas);
+
+  // 2. Show frozen frame
+  const frozenEl=document.getElementById('al-cam-frozen');
+  frozenEl.width=320; frozenEl.height=320;
+  frozenEl.getContext('2d').drawImage(camCanvas,0,0);
+
+  // 3. Extract model and show structure preview
+  const model=extractMasksFromImage(camCanvas);
+  if(!model) return;
+  const prevEl=document.getElementById('al-cam-preview');
+  prevEl.width=model.previewCanvas.width; prevEl.height=model.previewCanvas.height;
+  prevEl.getContext('2d').drawImage(model.previewCanvas,0,0);
+
+  const extractWrap=document.getElementById('al-cam-extract-wrap');
+  const statusEl=document.getElementById('al-cam-status');
+  extractWrap.style.display='block';
+  statusEl.className='al-status';
+  statusEl.textContent='Structure extracted — running alignment…';
+
+  // 4. Brief pause so user can see the extraction, then align
+  await new Promise(r=>setTimeout(r,600));
+  await runMatch(model,'camera','camera');
+  statusEl.textContent='';
+});
+
+// ── IMAGE ─────────────────────────────────────────────────────────
+let imgModel=null;
+const uploadZone=document.getElementById('al-upload-zone');
+const imgInput=document.getElementById('al-img-input');
+
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag-over');});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))processImageFile(f);});
+imgInput.addEventListener('change',()=>{if(imgInput.files[0])processImageFile(imgInput.files[0]);});
+
+function processImageFile(file){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const dataURL=ev.target.result;
+    const img=new Image();
+    img.onload=()=>{
+      imgModel=extractMasksFromImage(img);
+      if(!imgModel) return;
+      _mosaicGrid=_buildMosaicFromPhoto(img);
+
+      /* TL: original */
+      const rc=document.getElementById('al-img-quad-raw');
+      if(rc){
+        const sz=Math.min(img.width,img.height);
+        const sx=(img.width-sz)/2, sy=(img.height-sz)/2;
+        rc.getContext('2d').drawImage(img,sx,sy,sz,sz,0,0,rc.width,rc.height);
+      }
+
+      /* TR: 16×16 pixelated B&W */
+      const tiny=document.createElement('canvas'); tiny.width=tiny.height=16;
+      const tx=tiny.getContext('2d');
+      tx.filter='grayscale(1) contrast(1.20)';
+      tx.drawImage(img,0,0,16,16);
+      tx.filter='none';
+      const pc=document.getElementById('al-img-quad-pixel');
+      if(pc){pc.width=16;pc.height=16;pc.getContext('2d').drawImage(tiny,0,0);}
+
+      /* BL + BR: quick match → totems */
+      const result=searchMostSimilar(imgModel);
+      const grid=flatGridByCode(result.code);
+      _drawTotemPanelInv('al-img-quad-totem-inv',grid,result.code);
+      _drawTotemPanel('al-img-quad-totem',grid,result.code);
+
+      /* Show quad, hide idle */
+      const qg=document.getElementById('al-img-quad-grid');
+      if(qg) qg.classList.add('active');
+      const idle=document.getElementById('al-img-idle');
+      if(idle) idle.style.display='none';
+      const zone=document.getElementById('al-upload-zone');
+      if(zone) zone.classList.add('has-image');
+
+      document.getElementById('al-img-match-btn').disabled=false;
+    };
+    img.src=dataURL;
+  };
+  reader.readAsDataURL(file);
+}
+document.getElementById('al-img-match-btn').addEventListener('click',async()=>{
+  if(imgModel) await runMatch(imgModel,'image','image upload');
+});
+
+// ── K-LINE ────────────────────────────────────────────────────────
+let klineModel=null, klineData=null;
+let selectedSubject='BTC', selectedPeriod='1d';
+
+async function triggerKlineLoad(){
+  const statusEl=document.getElementById('al-kline-status');
+  const loadBtn=document.getElementById('al-kline-load-btn');
+  loadBtn.disabled=true; loadBtn.textContent='LOADING…';
+  statusEl.className='al-status'; statusEl.textContent=`Fetching ${selectedSubject} ${PERIOD_LABEL[selectedPeriod]||selectedPeriod}…`;
+  document.getElementById('al-kline-preview-wrap').style.display='none';
+  document.getElementById('al-kline-match-btn').disabled=true;
+  klineModel=null; klineData=null;
+  try{
+    klineData=await fetchKlines(selectedSubject,selectedPeriod);
+    const filtered=klineData.filter(k=>k.t<=Date.now());
+    const minReq=PERIOD_MIN[selectedPeriod]||16;
+    const latest=filtered.slice(-Math.max(16,minReq));
+    if(latest.length<minReq) throw new Error(`Insufficient data (${latest.length} candles, need ≥${minReq})`);
+    klineData=latest;
+    klineModel=buildModelFromSeries(klineData);
+    renderKlineCanvas(klineData,selectedPeriod);
+
+    // Overlay matched totem semi-transparently on the K-line canvas
+    const kQuickResult=searchMostSimilar(klineModel);
+    drawTotemOverlay(kQuickResult.code);
+
+    const last=klineData[klineData.length-1];
+    statusEl.textContent=`Loaded: ${selectedSubject} · ${PERIOD_LABEL[selectedPeriod]||selectedPeriod}\nUp to: ${new Date(last.t).toLocaleDateString()}\n${klineData.length} candles`;
+    document.getElementById('al-kline-match-btn').disabled=false;
+  }catch(e){
+    statusEl.className='al-status err'; statusEl.textContent='Load failed: '+e.message;
+  }finally{
+    loadBtn.disabled=false; loadBtn.textContent='RELOAD'; loadBtn.style.display='';
+  }
+}
+
+document.getElementById('al-subject-row').addEventListener('click',e=>{
+  const chip=e.target.closest('[data-subject]'); if(!chip) return;
+  document.querySelectorAll('[data-subject]').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on'); selectedSubject=chip.dataset.subject;
+  triggerKlineLoad();
+});
+document.getElementById('al-period-row').addEventListener('click',e=>{
+  const chip=e.target.closest('[data-period]'); if(!chip) return;
+  document.querySelectorAll('[data-period]').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on'); selectedPeriod=chip.dataset.period;
+  triggerKlineLoad();
+});
+
+document.getElementById('al-kline-load-btn').addEventListener('click', triggerKlineLoad);
+
+document.getElementById('al-kline-match-btn').addEventListener('click',async()=>{
+  if(!klineModel) return;
+  _mosaicGrid=_buildMosaicFromModel(klineModel);
+  const label=`${selectedSubject} · ${PERIOD_LABEL[selectedPeriod]||selectedPeriod}`;
+  const code=await runMatch(klineModel,'kline',label);
+  // Overlay matched totem on the K-line preview canvas
+  drawTotemOverlay(code);
+});
+
+// ── Init ──────────────────────────────────────────────────────────
+window._triggerKlineLoad = triggerKlineLoad;
+loadSnaps();
+renderAllSnaps();
+
+// Trigger visible on default tab panel after first paint
+requestAnimationFrame(function() {
+  requestAnimationFrame(function() {
+    const p = document.getElementById('al-panel-camera');
+    if (p) p.classList.add('visible');
+  });
+});
+
+})();
+</script>
+
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

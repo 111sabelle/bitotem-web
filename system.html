@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — The Finite Structure</title>
+  <meta name="description" content="A 4×4 grid. 10 states per column. 10,000 finite realities." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <style>
+
+    /* ── Typography overrides (system page only) ────── */
+    body {
+      font-size: 14px;
+      line-height: 1.95;
+    }
+    .page-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,1.00);
+      margin-bottom: 18px;
+    }
+    .section-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.92);
+      margin-top: 64px;
+      margin-bottom: 18px;
+    }
+    p {
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 22px;
+    }
+    a {
+      color: rgba(255,255,255,0.90);
+    }
+    hr.divider {
+      margin: 60px 0;
+    }
+
+    /* ── Scroll-reveal ──────────────────────────────── */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 600ms ease-out, transform 600ms ease-out;
+    }
+    .scroll-reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── AI counter ─────────────────────────────────── */
+    .ai-counter-block {
+      margin: 32px 0 4px;
+      padding: 22px 26px;
+      border-left: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.015);
+    }
+    .ai-counter-label {
+      font-size: 8.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.22);
+      margin-bottom: 10px;
+    }
+    .ai-counter-num {
+      font-size: 32px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.72);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .ai-counter-sub {
+      font-size: 9.5px;
+      letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.28);
+    }
+    .ai-counter-vs {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 0.5px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .ai-counter-finite {
+      font-size: 14px;
+      letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.90);
+      font-weight: 400;
+    }
+    .ai-counter-vs-sep {
+      font-size: 9px;
+      color: rgba(255,255,255,0.20);
+      letter-spacing: 0.14em;
+    }
+    .ai-counter-vs-desc {
+      font-size: 9.5px;
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Interactive 4×4 grid editor ── */
+    .grid-editor {
+      margin: 52px 0 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .grid-editor-wrap {
+      background: #1A1A1A;
+      padding: 24px 24px 20px;
+      display: inline-block;
+    }
+    .grid-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      width: 260px;
+    }
+    .grid-editor-cell {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.06);
+      cursor: pointer;
+      transition: background 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .grid-editor-cell.on  { background: #FFFFFF; }
+    .grid-editor-cell:not(.on):hover { background: rgba(255,255,255,0.15); }
+    .grid-editor-cell.on:hover { background: rgba(255,255,255,0.82); }
+    @keyframes cell-activate {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(0.85); }
+      65%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .grid-editor-cell.flash { animation: cell-activate 0.22s ease forwards; }
+
+    .grid-editor-id {
+      margin-top: 22px;
+      font-size: 24px;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.45);
+      font-weight: 300;
+    }
+    .grid-editor-id span { color: #FFFFFF; font-weight: 400; }
+    .grid-editor-note {
+      margin-top: 10px;
+      font-size: 9.5px;
+      letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.20);
+    }
+
+    /* ── Why 16 cards ── */
+    .why16-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin: 32px 0;
+      align-items: start;
+    }
+    .why16-card {
+      padding: 24px 20px;
+      border: 0.5px solid rgba(255,255,255,0.09);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      aspect-ratio: 1;
+    }
+    .why16-card:hover { border-color: rgba(255,255,255,0.21); background: rgba(255,255,255,0.03); }
+    .why16-card.active { border-color: rgba(255,255,255,0.29); cursor: default; aspect-ratio: auto; }
+    .why16-card-tag {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.29);
+      margin-bottom: 10px;
+    }
+    .why16-card-num {
+      font-size: 28px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.92);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .why16-card-title {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.58);
+    }
+    .why16-expand-hint {
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      color: rgba(255,255,255,0.16);
+      margin-top: 10px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .why16-card:hover .why16-expand-hint { color: rgba(255,255,255,0.32); }
+    .why16-card.active .why16-expand-hint {
+      color: rgba(255,255,255,0.26);
+      cursor: pointer;
+    }
+    .why16-card-body {
+      max-height: 130px;
+      overflow: hidden;
+      opacity: 0.14;
+      transition: max-height 400ms ease, opacity 320ms ease;
+      margin-top: 10px;
+    }
+    .why16-card.active .why16-card-body {
+      max-height: 600px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+    .why16-card-body-item {
+      padding: 5px 0;
+      border-bottom: 0.5px solid rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.55);
+    }
+    .why16-card-body-item:last-child { border-bottom: none; }
+    .why16-card-body-key {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.30);
+      margin-bottom: 2px;
+    }
+    .why16-card-close {
+      position: absolute;
+      top: 12px; right: 14px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.20);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 5px;
+      line-height: 1;
+      display: none;
+      transition: color 0.15s;
+    }
+    .why16-card-close:hover { color: rgba(255,255,255,0.60); }
+    .why16-card.active .why16-card-close { display: block; }
+
+    /* ── Compress flow diagram ── */
+    .compress-diagram {
+      margin: 28px 0 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Why 16 sub-grid (expanded) ── */
+    .why16-subgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 0.5px solid rgba(255,255,255,0.08);
+      margin-top: 10px;
+    }
+    .why16-subitem {
+      padding: 14px 8px 14px 0;
+    }
+    .why16-subitem:nth-child(even) {
+      padding-left: 14px;
+      padding-right: 0;
+      border-left: 0.5px solid rgba(255,255,255,0.08);
+    }
+    .why16-subitem:nth-child(1),
+    .why16-subitem:nth-child(2) {
+      border-bottom: 0.5px solid rgba(255,255,255,0.08);
+    }
+    .why16-item-sym {
+      font-size: 22px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.90);
+      line-height: 1.2;
+      margin-bottom: 7px;
+      letter-spacing: -0.01em;
+    }
+    .why16-item-desc {
+      font-size: 11px;
+      line-height: 1.65;
+      color: rgba(255,255,255,0.50);
+    }
+
+    /* ── RESONANCE Grid ─────────────────────────────── */
+    .resonance-section { }
+    .resonance-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.92);
+      margin-bottom: 18px;
+    }
+    .resonance-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.72);
+      letter-spacing: 0;
+      line-height: 1.95;
+      margin-bottom: 28px;
+    }
+
+    /* flex layout: grid on top, detail panel below */
+    .res-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* 4×4 pure grid — always full width */
+    .res-grid-outer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    /* square cells — flex-column: SVG on top, text on bottom */
+    .res-cell {
+      aspect-ratio: 1;
+      background: #050505;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      transition: background 0.18s;
+      overflow: hidden;
+    }
+    .res-cell:hover { background: rgba(255,255,255,0.05); }
+    .res-cell.active {
+      outline: 1.5px solid rgba(255,255,255,0.50);
+      outline-offset: -1.5px;
+      background: rgba(255,255,255,0.04);
+      z-index: 1;
+    }
+
+    /* SVG art — top portion, constrained to 40×40 area */
+    .res-cell-art {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 8px 4px;
+      pointer-events: none;
+    }
+    .res-cell-art svg {
+      width: 40px;
+      height: 40px;
+      max-width: calc(100% - 8px);
+      max-height: calc(100% - 8px);
+      overflow: visible;
+    }
+
+    /* name + tag — bottom strip */
+    .res-cell-info {
+      flex-shrink: 0;
+      padding: 4px 8px 9px;
+      border-top: 0.5px solid rgba(255,255,255,0.05);
+    }
+
+    /* cell labels */
+    .res-cell-name {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.88);
+      line-height: 1.2;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .res-cell-tag {
+      font-size: 7px;
+      letter-spacing: 0.03em;
+      color: rgba(255,255,255,0.28);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* hidden body (data source for detail panel) */
+    .res-cell-body { display: none; }
+
+    /* Paik TV scan-line animation */
+    @keyframes scanmove {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(42px); }
+    }
+    .paik-scan { animation: scanmove 2.5s linear infinite; }
+
+    /* Detail panel — full width strip below grid */
+    .res-detail {
+      width: 100%;
+      background: #050505;
+      border: 0.5px solid rgba(255,255,255,0.08);
+      border-top: none;
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.25s ease;
+    }
+    .res-detail.has-content {
+      max-height: 220px;
+      opacity: 1;
+    }
+
+    /* SVG art in detail panel (left column) */
+    .res-detail-art {
+      flex-shrink: 0;
+      width: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-right: 0.5px solid rgba(255,255,255,0.06);
+    }
+    .res-detail-art svg {
+      width: 80px;
+      height: 80px;
+      overflow: visible;
+    }
+
+    /* Text area (right column) */
+    .res-detail-content {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 28px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .res-detail.has-content .res-detail-content { opacity: 1; }
+
+    /* Close button */
+    .res-detail-close {
+      position: absolute;
+      top: 12px; right: 14px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.20);
+      font-size: 14px;
+      font-family: var(--mono);
+      cursor: pointer;
+      padding: 4px 8px;
+      line-height: 1;
+      display: none;
+      transition: color 0.15s;
+    }
+    .res-detail-close:hover { color: rgba(255,255,255,0.60); }
+    .res-detail.has-content .res-detail-close { display: block; }
+    .res-detail-coord {
+      font-size: 8px;
+      letter-spacing: 0.20em;
+      color: rgba(255,255,255,0.20);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .res-detail-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.1;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .res-detail-tag {
+      font-size: 10px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+    .res-detail-text {
+      font-size: 10.5px;
+      line-height: 1.88;
+      color: rgba(255,255,255,0.58);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 580px) {
+      .res-detail-art { width: 90px; padding: 14px; }
+      .res-detail-art svg { width: 56px; height: 56px; }
+      .res-detail-content { padding: 16px 18px; }
+      .res-detail-name { font-size: 15px; }
+      .why16-grid { grid-template-columns: 1fr; }
+      .grid-editor-grid { width: 220px; }
+    }
+
+    /* ── Page layout with TOC sidebar ───────────────── */
+    .page-outer {
+      display: block; /* mobile: normal flow */
+    }
+    /* Section anchors (invisible, offset for sticky nav) */
+    .section-anchor {
+      display: block;
+      position: relative;
+      top: -72px;
+      visibility: hidden;
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+    }
+
+    /* TOC hidden by default, shown on wide screens */
+    #sys-toc {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .page-outer {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        max-width: calc(680px + 88px + 28px);
+        margin: 0 auto;
+        padding: 0 28px 0 0;
+      }
+      /* override page-main centering inside flex context */
+      .page-outer .page-main {
+        margin: 0;
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* TOC sidebar */
+      #sys-toc {
+        display: flex;
+        flex-direction: column;
+        width: 76px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 64px;
+        align-self: flex-start;
+        padding-top: 84px;
+        padding-right: 16px;
+      }
+      .toc-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .toc-item {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.26);
+        text-decoration: none;
+        border: none !important;
+        transition: color 0.30s;
+        white-space: nowrap;
+        line-height: 1.5;
+        cursor: pointer;
+        font-weight: 300;
+      }
+      .toc-item::after {
+        content: '';
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0);
+        transition: background 0.30s;
+        flex-shrink: 0;
+      }
+      .toc-item:hover { color: rgba(255,255,255,0.48); }
+      .toc-item.active { color: rgba(255,255,255,0.88); font-weight: 600; }
+      .toc-item.active::after { background: rgba(255,255,255,0.80); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link active">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── Page outer (TOC + content) ── -->
+<div class="page-outer">
+
+<!-- ── TOC sidebar ── -->
+<aside id="sys-toc" aria-label="Page sections">
+  <nav class="toc-nav">
+    <a class="toc-item" href="#sec-condition"  data-section="sec-condition">Condition</a>
+    <a class="toc-item" href="#sec-structure"  data-section="sec-structure">Structure</a>
+    <a class="toc-item" href="#sec-why16"      data-section="sec-why16">Why 16</a>
+    <a class="toc-item" href="#sec-resonance"  data-section="sec-resonance">Resonance</a>
+    <a class="toc-item" href="#sec-axiom"      data-section="sec-axiom">Axiom</a>
+  </nav>
+</aside>
+
+<!-- ── Main content ── -->
+<main class="page-main">
+
+  <h1 class="page-title scroll-reveal">The Finite Structure</h1>
+
+  <!-- Section 1: The Condition -->
+  <div id="sec-condition" class="section-anchor"></div>
+  <span class="section-label scroll-reveal">The Condition</span>
+
+  <p class="scroll-reveal">We are living inside the most expansive moment in the history of image production. AI systems now generate billions of images per day—each one theoretically unique, each one demanding attention, each one adding to a visual field that has no edge.</p>
+
+  <!-- AI counter: infinite vs finite -->
+  <div class="ai-counter-block scroll-reveal" aria-label="AI image generation counter">
+    <div class="ai-counter-label">Estimated AI images generated today</div>
+    <div class="ai-counter-num" id="ai-counter">0</div>
+    <div class="ai-counter-sub">images · updating since 00:00 UTC</div>
+    <div class="ai-counter-vs">
+      <span class="ai-counter-finite">10,000</span>
+      <span class="ai-counter-vs-sep">vs</span>
+      <span class="ai-counter-vs-desc">BITOTEM finite coordinates · fixed · complete</span>
+    </div>
+  </div>
+
+  <p class="scroll-reveal">The problem is not scarcity. It is the opposite. When images are infinite, each image means nothing. Structure disappears into noise.</p>
+
+  <p class="scroll-reveal">BITOTEM is a response to this condition. Not more images—but a finite set of structures. Not infinite generation—but 10,000 determined positions. A coordinate system for visual meaning in an era of visual excess.</p>
+
+  <hr class="divider">
+
+  <!-- Section 2: The Structure -->
+  <div id="sec-structure" class="section-anchor"></div>
+  <span class="section-label scroll-reveal">The Structure</span>
+
+  <p class="scroll-reveal">A 4×4 grid. Each column holds 4 cells. Each column can occupy one of 10 valid states—the Bounded Continuous Occupancy Sequence. Filled cells must be contiguous. No isolated fragments.</p>
+
+  <p class="scroll-reveal">4 columns × 10 states = 10,000 finite coordinates. No more. No less.</p>
+
+  <p class="scroll-reveal">The underlying data is K-line financial volatility—structural compression of price movement into binary form. The totem inherits the rhythm of markets.</p>
+
+  <!-- Compression flow diagram -->
+  <div class="compress-diagram scroll-reveal">
+    <svg viewBox="0 0 540 88" xmlns="http://www.w3.org/2000/svg" fill="none" style="width:100%;display:block;">
+      <!-- ── K-LINE: 16 candles (8px spacing, centers 69…189) ── -->
+      <!-- bull=filled, bear=stroked; wick=thin line, body=3px wide -->
+      <line x1="69"  y1="20" x2="69"  y2="60" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="68" y="26" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <line x1="77"  y1="18" x2="77"  y2="56" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="76" y="24" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <line x1="85"  y1="14" x2="85"  y2="52" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="84" y="20" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <line x1="93"  y1="12" x2="93"  y2="50" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="92" y="20" width="3" height="12" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="101" y1="10" x2="101" y2="46" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="100" y="16" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <line x1="109" y1="8"  x2="109" y2="44" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="108" y="14" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <line x1="117" y1="12" x2="117" y2="50" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="116" y="22" width="3" height="14" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="125" y1="18" x2="125" y2="58" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="124" y="28" width="3" height="18" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="133" y1="24" x2="133" y2="66" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="132" y="34" width="3" height="20" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="141" y1="30" x2="141" y2="70" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="140" y="40" width="3" height="20" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="149" y1="32" x2="149" y2="72" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="148" y="44" width="3" height="18" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="157" y1="28" x2="157" y2="68" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="156" y="36" width="3" height="16" fill="rgba(255,255,255,0.55)"/>
+      <line x1="165" y1="22" x2="165" y2="60" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="164" y="28" width="3" height="16" fill="rgba(255,255,255,0.55)"/>
+      <line x1="173" y1="16" x2="173" y2="54" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="172" y="22" width="3" height="16" fill="rgba(255,255,255,0.55)"/>
+      <line x1="181" y1="14" x2="181" y2="54" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="180" y="22" width="3" height="14" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="189" y1="12" x2="189" y2="50" stroke="rgba(255,255,255,0.55)" stroke-width="1"/><rect x="188" y="18" width="3" height="10" fill="rgba(255,255,255,0.55)"/>
+      <text x="129" y="83" fill="rgba(255,255,255,0.55)" font-size="8" letter-spacing="2" text-anchor="middle" font-family="'IBM Plex Mono',monospace">K-LINE</text>
+
+      <!-- ── Arrow 1 + compress label ── -->
+      <line x1="205" y1="42" x2="244" y2="42" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <polyline points="239,37 244,42 239,47" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <text x="224" y="32" fill="rgba(255,255,255,0.36)" font-size="7.5" letter-spacing="1.5" text-anchor="middle" font-family="'IBM Plex Mono',monospace">compress</text>
+
+      <!-- ── 4×BCOS bars (y: 12–72=60px, 4 cells×14px+3gaps×1px=59px) ── -->
+      <!-- dividers at y=26, y=41, y=56 -->
+      <!-- Bar 1: cells 2-4 filled (rows 1-3, y=27–72) — contiguous ✓ -->
+      <rect x="257" y="12" width="16" height="60" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="257" y1="26" x2="273" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="257" y1="41" x2="273" y2="41" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="257" y1="56" x2="273" y2="56" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <rect x="257" y="27" width="16" height="45" fill="rgba(255,255,255,0.55)"/>
+      <!-- Bar 2: cells 1-3 filled (rows 0-2, y=12–56) — contiguous ✓ -->
+      <rect x="283" y="12" width="16" height="60" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="283" y1="26" x2="299" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="283" y1="41" x2="299" y2="41" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="283" y1="56" x2="299" y2="56" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <rect x="283" y="12" width="16" height="44" fill="rgba(255,255,255,0.55)"/>
+      <!-- Bar 3: cell 4 only (row 3, y=57–72) — contiguous ✓ -->
+      <rect x="309" y="12" width="16" height="60" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <line x1="309" y1="26" x2="325" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="309" y1="41" x2="325" y2="41" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <line x1="309" y1="56" x2="325" y2="56" stroke="rgba(255,255,255,0.55)" stroke-width="0.5"/>
+      <rect x="309" y="57" width="16" height="15" fill="rgba(255,255,255,0.55)"/>
+      <!-- Bar 4: all 4 cells filled — contiguous ✓ -->
+      <rect x="335" y="12" width="16" height="60" fill="rgba(255,255,255,0.55)"/>
+      <line x1="335" y1="26" x2="351" y2="26" stroke="rgba(0,0,0,0.25)" stroke-width="0.5"/>
+      <line x1="335" y1="41" x2="351" y2="41" stroke="rgba(0,0,0,0.25)" stroke-width="0.5"/>
+      <line x1="335" y1="56" x2="351" y2="56" stroke="rgba(0,0,0,0.25)" stroke-width="0.5"/>
+      <text x="304" y="83" fill="rgba(255,255,255,0.55)" font-size="8" letter-spacing="1.5" text-anchor="middle" font-family="'IBM Plex Mono',monospace">4 × BCOS</text>
+
+      <!-- ── Arrow 2 ── -->
+      <line x1="362" y1="42" x2="401" y2="42" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+      <polyline points="396,37 401,42 396,47" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+
+      <!-- ── TOTEM 4×4 (BCOS-valid: col0=rows1-3, col1=rows0-2, col2=row3, col3=all) ── -->
+      <!-- cols: 419,433,447,461 · rows: 12,26,40,54 · cell=12×12px gap=2px -->
+      <!-- filled cells -->
+      <rect x="433" y="12" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col1 row0 -->
+      <rect x="461" y="12" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col3 row0 -->
+      <rect x="419" y="26" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col0 row1 -->
+      <rect x="433" y="26" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col1 row1 -->
+      <rect x="461" y="26" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col3 row1 -->
+      <rect x="419" y="40" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col0 row2 -->
+      <rect x="433" y="40" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col1 row2 -->
+      <rect x="461" y="40" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col3 row2 -->
+      <rect x="419" y="54" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col0 row3 -->
+      <rect x="447" y="54" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col2 row3 -->
+      <rect x="461" y="54" width="12" height="12" fill="rgba(255,255,255,0.55)"/><!-- col3 row3 -->
+      <!-- empty cells (outline only) -->
+      <rect x="419" y="12" width="12" height="12" stroke="rgba(255,255,255,0.20)" stroke-width="0.5"/><!-- col0 row0 -->
+      <rect x="447" y="12" width="12" height="12" stroke="rgba(255,255,255,0.20)" stroke-width="0.5"/><!-- col2 row0 -->
+      <rect x="447" y="26" width="12" height="12" stroke="rgba(255,255,255,0.20)" stroke-width="0.5"/><!-- col2 row1 -->
+      <rect x="447" y="40" width="12" height="12" stroke="rgba(255,255,255,0.20)" stroke-width="0.5"/><!-- col2 row2 -->
+      <rect x="433" y="54" width="12" height="12" stroke="rgba(255,255,255,0.20)" stroke-width="0.5"/><!-- col1 row3 -->
+      <text x="446" y="83" fill="rgba(255,255,255,0.55)" font-size="8" letter-spacing="2" text-anchor="middle" font-family="'IBM Plex Mono',monospace">TOTEM</text>
+    </svg>
+  </div>
+
+  <!-- Interactive grid -->
+  <div class="grid-editor scroll-reveal">
+    <div class="grid-editor-wrap">
+      <div class="grid-editor-grid" id="editor-grid"></div>
+    </div>
+    <div class="grid-editor-id">BITOTEM <span id="editor-id">#4455</span></div>
+    <div class="grid-editor-note">Click any cell — the system finds the nearest valid state</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section 3: Why 16 -->
+  <div id="sec-why16" class="section-anchor"></div>
+  <span class="section-label scroll-reveal">Why 16?</span>
+
+  <p class="scroll-reveal">16 is not arbitrary. It is the smallest complete binary structure in digital computation—the point where four binary digits first form a closed system.</p>
+
+  <div class="why16-grid scroll-reveal" id="why16">
+
+    <div class="why16-card" data-dim="Mathematics">
+      <button class="why16-card-close" aria-label="Close">×</button>
+      <div class="why16-card-tag">Mathematics</div>
+      <div class="why16-card-num">2⁴</div>
+      <div class="why16-card-title">The only self-consistent power</div>
+      <div class="why16-expand-hint">↓ expand</div>
+      <div class="why16-card-body">
+        <div class="why16-subgrid">
+          <div class="why16-subitem">
+            <div class="why16-item-sym">2⁴ = 4²</div>
+            <div class="why16-item-desc">The only self-consistent power</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">x^y = y^x</div>
+            <div class="why16-item-desc">The only integer where this equation holds</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">area = perimeter</div>
+            <div class="why16-item-desc">A square with side 4: the only integer where these are equal</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">2^(2²)</div>
+            <div class="why16-item-desc">The first structurally self-referential power tower</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why16-card" data-dim="Digital">
+      <button class="why16-card-close" aria-label="Close">×</button>
+      <div class="why16-card-tag">Digital</div>
+      <div class="why16-card-num">0×F</div>
+      <div class="why16-card-title">Hexadecimal — the language of machines</div>
+      <div class="why16-expand-hint">↓ expand</div>
+      <div class="why16-card-body">
+        <div class="why16-subgrid">
+          <div class="why16-subitem">
+            <div class="why16-item-sym">0×F</div>
+            <div class="why16-item-desc">Hexadecimal — the language of machines</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">4 bit</div>
+            <div class="why16-item-desc">16 states — the smallest complete binary space</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">16×16 px</div>
+            <div class="why16-item-desc">The origin of computer graphics</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">#FFFFFF</div>
+            <div class="why16-item-desc">All color, memory, and addresses written in hex</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why16-card" data-dim="Civilization">
+      <button class="why16-card-close" aria-label="Close">×</button>
+      <div class="why16-card-tag">Civilization</div>
+      <div class="why16-card-num">16×</div>
+      <div class="why16-card-title">Cross-cultural recurrence</div>
+      <div class="why16-expand-hint">↓ expand</div>
+      <div class="why16-card-body">
+        <div class="why16-subgrid">
+          <div class="why16-subitem">
+            <div class="why16-item-sym">☰ I Ching</div>
+            <div class="why16-item-desc">64 = 16 × 4<br>Structure before change</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">16 Arhats</div>
+            <div class="why16-item-desc">The original guardians in Buddhist cosmology</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">♟ Chess</div>
+            <div class="why16-item-desc">16 pieces per side</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">Compass Rose</div>
+            <div class="why16-item-desc">16 cardinal directions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why16-card" data-dim="Consciousness">
+      <button class="why16-card-close" aria-label="Close">×</button>
+      <div class="why16-card-tag">Consciousness</div>
+      <div class="why16-card-num">4+4</div>
+      <div class="why16-card-title">The edge of perception</div>
+      <div class="why16-expand-hint">↓ expand</div>
+      <div class="why16-card-body">
+        <div class="why16-subgrid">
+          <div class="why16-subitem">
+            <div class="why16-item-sym">MBTI</div>
+            <div class="why16-item-desc">16 personality types</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">16 bars</div>
+            <div class="why16-item-desc">One complete musical phrase</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">4×4 chunking</div>
+            <div class="why16-item-desc">The cognitive limit of working memory</div>
+          </div>
+          <div class="why16-subitem">
+            <div class="why16-item-sym">Roman square</div>
+            <div class="why16-item-desc">The military formation that held empires</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider">
+
+  <!-- Section R: RESONANCE Grid (before The Axiom) -->
+  <div id="sec-resonance" class="section-anchor"></div>
+  <section class="resonance-section scroll-reveal">
+    <div class="resonance-title">Resonance Grid</div>
+    <div class="resonance-subtitle">16 historical coordinates that share a structural intuition with BITOTEM.<br>Four dimensions. Four works each. Click any cell to expand.</div>
+
+    <!-- flex: 4×4 grid (left) + detail panel (right) -->
+    <div class="res-layout">
+
+      <div class="res-grid-outer" id="res-grid">
+
+        <!-- ── Row 1: GRID ── -->
+        <div class="res-cell" data-coord="Grid · I">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <line x1="36" y1="0" x2="36" y2="100" stroke="white" stroke-width="2"/>
+              <line x1="0" y1="42" x2="100" y2="42" stroke="white" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Mondrian</div>
+            <div class="res-cell-tag">Grid as spiritual order</div>
+          </div>
+          <div class="res-cell-body">Mondrian's grid was not decoration. It was an attempt to reach universal equilibrium through horizontal and vertical lines. BITOTEM inherits the conviction that a grid is not a layout — it is a worldview compressed into geometry.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Grid · II">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <line x1="20" y1="40" x2="80" y2="40" stroke="white" stroke-width="5"/>
+              <line x1="20" y1="50" x2="80" y2="50" stroke="white" stroke-width="5"/>
+              <line x1="20" y1="60" x2="80" y2="60" stroke="white" stroke-width="5"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">I Ching</div>
+            <div class="res-cell-tag">64 states from 6 binary lines</div>
+          </div>
+          <div class="res-cell-body">2,800 years before Shannon, the I Ching encoded the full complexity of change into 64 hexagrams — each built from six binary positions. BITOTEM uses four columns of ten states. Both systems share the same proposition: finite symbols can absorb infinite events.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Grid · III">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="30" text-anchor="middle" fill="white" font-family="monospace" font-size="9" opacity="0.85">16  3  2 13</text>
+              <text x="50" y="42" text-anchor="middle" fill="white" font-family="monospace" font-size="9" opacity="0.85"> 5 10 11  8</text>
+              <text x="50" y="54" text-anchor="middle" fill="white" font-family="monospace" font-size="9" opacity="0.85"> 9  6  7 12</text>
+              <text x="50" y="66" text-anchor="middle" fill="white" font-family="monospace" font-size="9" opacity="0.85"> 4 15 14  1</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Dürer</div>
+            <div class="res-cell-tag">Magic square, 1514</div>
+          </div>
+          <div class="res-cell-body">In his engraving Melencolia I, Dürer placed a 4×4 magic square where every row, column, and diagonal sums to 34. It was not mathematics — it was a talisman. BITOTEM's 4×4 grid carries this older intuition: that a square matrix is a site of structural power, not just information.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Grid · IV">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5"  y="5"  width="90" height="90" fill="rgba(255,255,255,0.15)"/>
+              <rect x="17" y="23" width="66" height="69" fill="rgba(255,255,255,0.35)"/>
+              <rect x="27" y="41" width="46" height="51" fill="rgba(255,255,255,0.65)"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Albers</div>
+            <div class="res-cell-tag">Color within constraint</div>
+          </div>
+          <div class="res-cell-body">Homage to the Square — one format, hundreds of paintings. Albers proved that the strictest constraint produces the richest perception. BITOTEM applies this to binary states: 16 cells, two values, 10,000 permutations. The boundary is the instrument.</div>
+        </div>
+
+        <!-- ── Row 2: FINITE ── -->
+        <div class="res-cell" data-coord="Finite · I">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="42" text-anchor="middle" fill="white" font-family="monospace" font-size="11" opacity="0.9">H = −Σ p log p</text>
+              <text x="50" y="58" text-anchor="middle" fill="white" font-family="monospace" font-size="6" opacity="0.28">information entropy · 1948</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Shannon</div>
+            <div class="res-cell-tag">Information has a measure</div>
+          </div>
+          <div class="res-cell-body">In 1948, Shannon proved that information is quantifiable — every message lives in a space with finite dimensions. BITOTEM's 10,000 states are an information-theoretic object: a codebook where every codeword is reachable and none is redundant.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Finite · II">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="10" text-anchor="middle" fill="white" font-family="monospace" font-size="8">0  000</text>
+              <text x="50" y="20" text-anchor="middle" fill="white" font-family="monospace" font-size="8">1  001</text>
+              <text x="50" y="30" text-anchor="middle" fill="white" font-family="monospace" font-size="8">2  010</text>
+              <text x="50" y="40" text-anchor="middle" fill="white" font-family="monospace" font-size="8">3  011</text>
+              <text x="50" y="50" text-anchor="middle" fill="white" font-family="monospace" font-size="8">4  100</text>
+              <text x="50" y="60" text-anchor="middle" fill="white" font-family="monospace" font-size="8">5  101</text>
+              <text x="50" y="70" text-anchor="middle" fill="white" font-family="monospace" font-size="8">6  110</text>
+              <text x="50" y="80" text-anchor="middle" fill="white" font-family="monospace" font-size="8">7  111</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Leibniz</div>
+            <div class="res-cell-tag">Binary as the language of creation</div>
+          </div>
+          <div class="res-cell-body">Leibniz saw in binary arithmetic a proof of creatio ex nihilo — everything from nothing and one. He connected it to the I Ching. Three centuries later, every computation still begins here. BITOTEM's black and white cells are the same two symbols.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Finite · III">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <!-- 3×3 grid outlines -->
+              <rect x="23" y="8"  width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="41" y="8"  width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="59" y="8"  width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="23" y="26" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="41" y="26" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="59" y="26" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="23" y="44" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="41" y="44" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <rect x="59" y="44" width="16" height="16" fill="none" stroke="white" stroke-width="0.5" opacity="0.2"/>
+              <!-- Glider: □■□ / □□■ / ■■■ -->
+              <rect x="41" y="8"  width="16" height="16" fill="white"/>
+              <rect x="59" y="26" width="16" height="16" fill="white"/>
+              <rect x="23" y="44" width="16" height="16" fill="white"/>
+              <rect x="41" y="44" width="16" height="16" fill="white"/>
+              <rect x="59" y="44" width="16" height="16" fill="white"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Conway</div>
+            <div class="res-cell-tag">Life from four rules</div>
+          </div>
+          <div class="res-cell-body">The Game of Life: four rules on a binary grid generate unbounded complexity. Conway showed that a finite system can simulate anything. BITOTEM inverts this — instead of infinite emergence from finite rules, it maps infinite inputs into a finite, closed universe.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Finite · IV">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="26" text-anchor="middle" fill="white" font-family="monospace" font-size="9" opacity="0.40">26</text>
+              <text x="50" y="54" text-anchor="middle" fill="white" font-family="monospace" font-size="30" font-weight="bold">Fe</text>
+              <text x="50" y="66" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.38">Iron</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Mendeleev</div>
+            <div class="res-cell-tag">The periodic table</div>
+          </div>
+          <div class="res-cell-body">Before element 118 was found, its position was already defined. Mendeleev's table predicted existence from structure. BITOTEM works the same way — all 10,000 coordinates exist before any is discovered. Alignment is not creation, it is confirmation.</div>
+        </div>
+
+        <!-- ── Row 3: SILENCE ── -->
+        <div class="res-cell" data-coord="Silence · I">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="am-lines" x="0" y="0" width="100" height="3.6" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="100" y2="0" stroke="white" stroke-width="0.5" opacity="0.2"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="100" height="72" fill="url(#am-lines)"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Agnes Martin</div>
+            <div class="res-cell-tag">Grid as meditation</div>
+          </div>
+          <div class="res-cell-body">Martin's pencil grids on six-foot canvases were not about geometry. They were about stillness. She said her work was about "the moment before something happens." BITOTEM's breathing particles aspire to the same silence — structure at rest, not structure performing.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Silence · II">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="12" width="60" height="60" fill="white"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Malevich</div>
+            <div class="res-cell-tag">Black Square, 1915</div>
+          </div>
+          <div class="res-cell-body">The most radical painting in history: a black square on a white ground. Not a picture of something — a declaration that form itself is sufficient. BITOTEM's filled and empty cells are the same binary Malevich established: presence and absence, nothing more.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Silence · III">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="35" text-anchor="middle" fill="white" font-family="monospace" font-size="15" letter-spacing="1">4′33″</text>
+              <text x="50" y="54" text-anchor="middle" fill="white" font-family="monospace" font-size="8" letter-spacing="4" opacity="0.45">I  II  III</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Cage</div>
+            <div class="res-cell-tag">4'33" — the frame around silence</div>
+          </div>
+          <div class="res-cell-body">Cage's silent composition did not remove music. It revealed that the frame — the stage, the duration, the expectation — was the work. BITOTEM's empty cells function identically: absence within the boundary is not nothing, it is a structural position.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Silence · IV">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="100" height="100" fill="rgba(255,255,255,0.07)"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Ryman</div>
+            <div class="res-cell-tag">White on white, endlessly</div>
+          </div>
+          <div class="res-cell-body">Ryman painted white paintings for sixty years — not to reduce, but to reveal. Each surface, each brushstroke, each edge condition became visible only because everything else was removed. BITOTEM's monochrome constraint serves the same purpose: when color is gone, structure is all that remains.</div>
+        </div>
+
+        <!-- ── Row 4: MEDIUM ── -->
+        <div class="res-cell" data-coord="Medium · I">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white" stroke-width="1">
+              <defs>
+                <clipPath id="paik-clip"><rect x="18" y="22" width="64" height="40"/></clipPath>
+              </defs>
+              <rect x="12" y="16" width="76" height="54" rx="4"/>
+              <rect x="18" y="22" width="64" height="40" rx="1"/>
+              <line x1="36" y1="16" x2="24" y2="4"/>
+              <line x1="64" y1="16" x2="76" y2="4"/>
+              <line x1="30" y1="70" x2="26" y2="80"/>
+              <line x1="70" y1="70" x2="74" y2="80"/>
+              <g clip-path="url(#paik-clip)">
+                <line class="paik-scan" x1="18" y1="22" x2="82" y2="22" stroke-opacity="0.45"/>
+              </g>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Paik</div>
+            <div class="res-cell-tag">Television as sculpture</div>
+          </div>
+          <div class="res-cell-body">Paik did not broadcast through television. He turned the television itself into the artwork — the medium became the subject. BITOTEM does the same with the webpage: the site is not about the work, the site is the work. The browser is the frame.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Medium · II">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="8" width="64" height="64" fill="none" stroke="white" stroke-width="1"/>
+              <rect x="18" y="56" width="64" height="16" fill="rgba(255,255,255,0.18)"/>
+              <line x1="18" y1="56" x2="82" y2="56" stroke="white" stroke-width="0.8" opacity="0.65"/>
+              <line x1="28" y1="61" x2="44" y2="61" stroke="white" stroke-width="0.5" opacity="0.35"/>
+              <line x1="56" y1="65" x2="72" y2="65" stroke="white" stroke-width="0.5" opacity="0.35"/>
+              <circle cx="25" cy="18" r="1.5" fill="white" opacity="0.55"/>
+              <circle cx="22" cy="34" r="1"   fill="white" opacity="0.45"/>
+              <circle cx="25" cy="48" r="1.5" fill="white" opacity="0.35"/>
+              <circle cx="75" cy="14" r="1"   fill="white" opacity="0.55"/>
+              <circle cx="77" cy="30" r="1.5" fill="white" opacity="0.45"/>
+              <circle cx="74" cy="46" r="1"   fill="white" opacity="0.35"/>
+              <circle cx="44" cy="12" r="1"   fill="white" opacity="0.30"/>
+              <circle cx="62" cy="24" r="1.5" fill="white" opacity="0.30"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Haacke</div>
+            <div class="res-cell-tag">Systems as art</div>
+          </div>
+          <div class="res-cell-body">Haacke's Condensation Cube was a sealed box of water responding to its environment — a system that runs itself. BITOTEM's alignment engine operates on the same principle: once the rules are set, the system generates meaning through interaction, not through the artist's hand.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Medium · III">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="burnham-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
+                  <polygon points="0 0 5 2.5 0 5" fill="white" opacity="0.8"/>
+                </marker>
+              </defs>
+              <path d="M 53 22 Q 84 30 77 62" stroke="white" stroke-width="1" fill="none" marker-end="url(#burnham-arrow)" opacity="0.8"/>
+              <path d="M 74 68 Q 50 84 26 68" stroke="white" stroke-width="1" fill="none" marker-end="url(#burnham-arrow)" opacity="0.8"/>
+              <path d="M 20 63 Q 14 30 48 20" stroke="white" stroke-width="1" fill="none" marker-end="url(#burnham-arrow)" opacity="0.8"/>
+              <circle cx="50" cy="18" r="4" fill="white"/>
+              <circle cx="78" cy="65" r="4" fill="white"/>
+              <circle cx="22" cy="65" r="4" fill="white"/>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">Burnham</div>
+            <div class="res-cell-tag">"Systems Esthetics," 1968</div>
+          </div>
+          <div class="res-cell-body">Jack Burnham wrote: "We are now in transition from an object-oriented to a systems-oriented culture." He predicted that art would become process, network, and relation. BITOTEM is a late fulfillment: 10,000 coordinates, an alignment protocol, a dual-civilization interface.</div>
+        </div>
+
+        <div class="res-cell" data-coord="Medium · IV">
+          <div class="res-cell-art">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <text x="50" y="12" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.75">&lt;html&gt;</text>
+              <text x="50" y="23" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.14">&lt;head&gt;&lt;/head&gt;</text>
+              <text x="50" y="34" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.78">&lt;body&gt;</text>
+              <text x="50" y="47" text-anchor="middle" fill="white" font-family="monospace" font-size="9"   opacity="0.95">%20teleport</text>
+              <text x="50" y="59" text-anchor="middle" fill="white" font-family="monospace" font-size="7"   opacity="0.14">/* 01101010 */</text>
+              <text x="50" y="70" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.78">&lt;/body&gt;</text>
+              <text x="50" y="81" text-anchor="middle" fill="white" font-family="monospace" font-size="7.5" opacity="0.50">&lt;/html&gt;</text>
+            </svg>
+          </div>
+          <div class="res-cell-info">
+            <div class="res-cell-name">JODI</div>
+            <div class="res-cell-tag">The webpage as raw material</div>
+          </div>
+          <div class="res-cell-body">In 1995, jodi.org looked like a broken webpage. Viewing the source revealed carefully composed ASCII art. The surface was chaos; the structure was intention. BITOTEM extends this gesture — the source code now speaks not just to curious humans, but to an entire silicon civilization reading every page.</div>
+        </div>
+
+      </div><!-- /res-grid-outer -->
+
+      <!-- Detail panel — below grid, full width -->
+      <div class="res-detail" id="res-detail">
+        <div class="res-detail-art" id="res-d-art"></div>
+        <div class="res-detail-content">
+          <div class="res-detail-coord" id="res-d-coord"></div>
+          <div class="res-detail-name"  id="res-d-name"></div>
+          <div class="res-detail-tag"   id="res-d-tag"></div>
+          <div class="res-detail-text"  id="res-d-text"></div>
+        </div>
+        <button class="res-detail-close" id="res-detail-close" aria-label="Close">×</button>
+      </div>
+
+    </div><!-- /res-layout -->
+  </section>
+
+  <hr class="divider">
+
+  <!-- Section 4: The Axiom -->
+  <div id="sec-axiom" class="section-anchor"></div>
+  <span class="section-label scroll-reveal">The Axiom</span>
+
+  <p class="scroll-reveal" style="color: var(--fg-high); font-size: 14px; letter-spacing: 0.04em; line-height: 1.9;">10,000 finite realities.<br>No more. No less.</p>
+
+  <p class="scroll-reveal" style="margin-top: 28px;">Every possible BITOTEM already exists. Visiting bitotem.com does not create a new one—it finds the one that corresponds to this moment. The system is closed. The coordinates are complete. What remains is alignment.</p>
+
+  <p class="scroll-reveal"><a href="catalog.html">Explore all 10,000 states →</a></p>
+
+</main>
+</div><!-- /page-outer -->
+
+<!-- ── Footer ── -->
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>
+  © 2026 Bohan Sun<br>
+  <span id="footer-count">C — · Si —</span>
+</footer>
+
+<!-- ── INDEX overlay ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+<script>
+(function () {
+  /* ── BCOS states ── */
+  const BCOS = [
+    [1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],
+    [1,1,0,0],[0,1,1,0],[0,0,1,1],
+    [1,1,1,0],[0,1,1,1],[1,1,1,1],
+  ];
+
+  /* ── Footer count ── */
+  const BASE_C = 847, BASE_Si = 224;
+  function getCounts() {
+    try {
+      return {
+        c:  BASE_C  + parseInt(localStorage.getItem('bt_c')  || '0', 10),
+        si: BASE_Si + parseInt(localStorage.getItem('bt_si') || '0', 10),
+      };
+    } catch (e) { return { c: BASE_C, si: BASE_Si }; }
+  }
+  const fc = document.getElementById('footer-count');
+  if (fc) { const ct = getCounts(); fc.textContent = 'C ' + ct.c + ' · Si ' + ct.si; }
+
+  /* ── AI counter ─────────────────────────────────────
+     Estimate: ~50,000 AI images/sec globally (conservative 2026 estimate)
+     Uses deterministic timestamp so the number is always "correct" for this moment.
+  ── */
+  const RATE = 50000; // images per second
+  const counterEl = document.getElementById('ai-counter');
+  if (counterEl) {
+    const now = new Date();
+    const utcMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const secsSinceMidnight = (Date.now() - utcMidnight.getTime()) / 1000;
+
+    let displayed = Math.floor(secsSinceMidnight * RATE);
+
+    function fmt(n) {
+      return n.toLocaleString('en-US');
+    }
+    counterEl.textContent = fmt(displayed);
+
+    setInterval(() => {
+      displayed += Math.floor(RATE / 10); // tick every 100ms ≈ 5000/tick
+      counterEl.textContent = fmt(displayed);
+    }, 100);
+  }
+
+  /* ── Interactive grid editor ── */
+  const editorEl = document.getElementById('editor-grid');
+  const editorId = document.getElementById('editor-id');
+  if (!editorEl) return;
+
+  let currentDigits = [4, 4, 5, 5];
+
+  function gridFromDigits(digits) {
+    const g = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    for (let col = 0; col < 4; col++) {
+      const bcos = BCOS[digits[col]];
+      for (let row = 0; row < 4; row++) g[row][col] = bcos[row];
+    }
+    return g;
+  }
+
+  function nearestBcos(colValues) {
+    let best = 0, bestDist = 99;
+    BCOS.forEach((state, idx) => {
+      let dist = 0;
+      for (let i = 0; i < 4; i++) if (state[i] !== colValues[i]) dist++;
+      if (dist < bestDist) { bestDist = dist; best = idx; }
+    });
+    return best;
+  }
+
+  function renderEditor() {
+    const grid = gridFromDigits(currentDigits);
+    const cells = editorEl.querySelectorAll('.grid-editor-cell');
+    cells.forEach((cell, idx) => {
+      const row = Math.floor(idx / 4), col = idx % 4;
+      cell.classList.toggle('on', grid[row][col] === 1);
+    });
+    editorId.textContent = '#' + currentDigits.join('');
+  }
+
+  /* Build grid cells */
+  editorEl.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:260px;';
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-editor-cell';
+      cell.addEventListener('click', () => {
+        const grid = gridFromDigits(currentDigits);
+        const colVals = [0,1,2,3].map(r => grid[r][col]);
+        colVals[row] = 1 - colVals[row];
+        currentDigits[col] = nearestBcos(colVals);
+        renderEditor();
+        /* flash animation */
+        cell.classList.remove('flash');
+        void cell.offsetWidth; // reflow
+        cell.classList.add('flash');
+        cell.addEventListener('animationend', () => cell.classList.remove('flash'), { once: true });
+      });
+      editorEl.appendChild(cell);
+    }
+  }
+  renderEditor();
+
+  /* ── Why 16 cards ── */
+  document.querySelectorAll('.why16-card').forEach(card => {
+    const hint     = card.querySelector('.why16-expand-hint');
+    const closeBtn = card.querySelector('.why16-card-close');
+
+    function collapse() {
+      card.classList.remove('active');
+      if (hint) hint.textContent = '↓ expand';
+    }
+
+    function expand() {
+      /* collapse any other open card */
+      document.querySelectorAll('.why16-card.active').forEach(c => {
+        c.classList.remove('active');
+        const h = c.querySelector('.why16-expand-hint');
+        if (h) h.textContent = '↓ expand';
+      });
+      card.classList.add('active');
+      if (hint) hint.textContent = '↑ collapse';
+    }
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.why16-card-close')) return;
+      /* clicking the hint or anywhere on an active card collapses it */
+      if (card.classList.contains('active')) { collapse(); return; }
+      expand();
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        collapse();
+      });
+    }
+  });
+
+  /* ── RESONANCE Grid ── */
+  (function initResonanceGrid() {
+    const cells    = document.querySelectorAll('#res-grid .res-cell');
+    const detail   = document.getElementById('res-detail');
+    const dArt     = document.getElementById('res-d-art');
+    const dCoord   = document.getElementById('res-d-coord');
+    const dName    = document.getElementById('res-d-name');
+    const dTag     = document.getElementById('res-d-tag');
+    const dText    = document.getElementById('res-d-text');
+    const closeBtn = document.getElementById('res-detail-close');
+    if (!detail) return;
+
+    function clearDetail() {
+      cells.forEach(c => c.classList.remove('active'));
+      detail.classList.remove('has-content');
+    }
+
+    function showDetail(cell) {
+      cells.forEach(c => c.classList.remove('active'));
+      cell.classList.add('active');
+
+      /* clone SVG from cell into the detail art area */
+      const svgEl = cell.querySelector('.res-cell-art svg');
+      dArt.innerHTML = '';
+      if (svgEl) dArt.appendChild(svgEl.cloneNode(true));
+
+      dCoord.textContent = cell.dataset.coord || '';
+      dName.textContent  = cell.querySelector('.res-cell-name')?.textContent  || '';
+      dTag.textContent   = cell.querySelector('.res-cell-tag')?.textContent   || '';
+      dText.textContent  = cell.querySelector('.res-cell-body')?.textContent  || '';
+      detail.classList.add('has-content');
+    }
+
+    cells.forEach(cell => {
+      cell.addEventListener('click', () => {
+        if (cell.classList.contains('active')) { clearDetail(); return; }
+        showDetail(cell);
+      });
+    });
+
+    closeBtn?.addEventListener('click', clearDetail);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') clearDetail();
+    });
+  })();
+
+  /* ── TOC scroll-spy ── */
+  (function initTocSpy() {
+    const anchors  = [...document.querySelectorAll('.section-anchor')];
+    const tocLinks = [...document.querySelectorAll('#sys-toc .toc-item')];
+    if (!anchors.length || !tocLinks.length) return;
+
+    function setActive(id) {
+      tocLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.section === id);
+      });
+    }
+
+    function onScroll() {
+      const trigger = window.scrollY + window.innerHeight * 0.25;
+      let current = anchors[0].id;
+      anchors.forEach(anchor => {
+        if (anchor.getBoundingClientRect().top + window.scrollY <= trigger) {
+          current = anchor.id;
+        }
+      });
+      setActive(current);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* smooth-scroll on TOC click (prevent hash jump in fixed-offset pages) */
+    tocLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.getElementById(link.dataset.section);
+        if (!target) return;
+        const y = target.getBoundingClientRect().top + window.scrollY - 60;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      });
+    });
+  })();
+
+  /* ── Scroll-reveal (IntersectionObserver) ── */
+  (function initScrollReveal() {
+    const els = document.querySelectorAll('.scroll-reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(el => el.classList.add('revealed'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+    els.forEach((el, i) => {
+      el.style.transitionDelay = (i % 4) * 80 + 'ms';
+      io.observe(el);
+    });
+  })();
+
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

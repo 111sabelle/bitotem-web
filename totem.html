@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en" data-base-invert="1">
+<head>
+  <!-- totem.html has a light base: Si(inv=false)→filter:invert, C(inv=true)→no filter -->
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v!=="1"){document.documentElement.style.filter="invert(1)"}}catch(e){}}();</script><!-- bitotem-invert-early-reversed -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Totem — BITOTEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --serif:      'Playfair Display', Georgia, serif;
+      --body-serif: 'IBM Plex Serif', Georgia, serif;
+      --sans:       'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: #f0f0f0;
+      color: #111;
+      font-family: var(--body-serif);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 44px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      background: rgba(240,240,240,0.94);
+      /* allow absolute children */
+      backdrop-filter: blur(12px);
+    }
+    /* Logo lives inside nav-center; whole group is absolutely centered */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .nav-logo img {
+      height: 44px;
+      width: 44px;
+      object-fit: contain;
+      clip-path: inset(10% round 0px);
+      display: block;
+      transition: opacity 0.25s;
+    }
+    .nav-logo:hover img { opacity: 0.70; }
+    .nav-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      z-index: 2;
+    }
+    .nav-arrow {
+      background: none;
+      border: none;
+      color: rgba(0,0,0,0.92);
+      font-family: var(--sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.3s;
+    }
+    .nav-arrow:hover { color: #000; }
+    .nav-arrow:disabled { opacity: 0.15; cursor: default; }
+    .nav-counter {
+      font-family: var(--sans);
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: rgba(0,0,0,0.481);
+    }
+    .nav-back {
+      font-family: var(--sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.92);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-back:hover { color: #000; }
+
+    /* ── LAYOUT: video as full-screen background ── */
+    .layout {
+      position: fixed;
+      top: 60px; bottom: 0; left: 0; right: 0;
+    }
+
+    /* Full-page white background */
+    .video-bg {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /*
+     * Video centered in full viewport, slightly left-shifted so the
+     * glass panel doesn't feel like it cuts the video in half.
+     * width: min(88%, max-width-from-height-constraint)
+     * aspect-ratio handles height automatically.
+     */
+    .video-aspect {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      /* Centered between two 360px side panels */
+      /* Expanded: 173px margin each side (≈ previous 288px × 0.6 × 1.1) */
+      width: min(calc(100vw - 173px), calc((100vh - 60px) * 16 / 9));
+      margin: 0;
+    }
+    .video-aspect iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    /* Subtle right veil before glass panel */
+    .video-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 55%, rgba(248,248,248,0.25) 100%);
+      pointer-events: none;
+    }
+
+    /* Glass info panel — right side overlay */
+    .info-side {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 360px;
+      background: rgba(248,248,248,0.88);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-left: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px 36px 28px;   /* compressed */
+      z-index: 20;
+    }
+
+    .totem-number {
+      font-family: var(--sans);
+      font-size: 2.2rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: #111;
+      margin-bottom: 20px;   /* compressed */
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s ease 0.1s forwards;
+    }
+
+    /* ── 4×4 Pattern canvas ── */
+    .pattern-canvas {
+      display: block;
+      width: 88px;
+      height: 88px;
+      margin-bottom: 22px;   /* compressed */
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s ease 0.2s forwards;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+
+    /* ── Meta ── */
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s ease 0.3s forwards;
+    }
+    .meta-item {
+      padding: 10px 0;   /* compressed */
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .meta-item:first-child { border-top: 1px solid rgba(0,0,0,0.07); }
+    .meta-label {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.92);
+      margin-bottom: 6px;
+    }
+    .meta-value {
+      font-family: var(--body-serif);
+      font-size: 0.88rem;
+      color: rgba(0,0,0,0.92);
+      line-height: 1.5;
+    }
+    .meta-value.pattern-text {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      line-height: 1.9;
+      color: rgba(0,0,0,0.767);
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── PORTFOLIO ── */
+    .events-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+    }
+    .portfolio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .events-section-label {
+      font-family: var(--sans);
+      font-size: 0.52rem;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.92);
+    }
+    .portfolio-filter {
+      display: flex;
+      gap: 4px;
+    }
+    .pf-btn {
+      font-family: var(--sans);
+      font-size: 0.36rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.481);
+      background: none;
+      border: 1px solid rgba(0,0,0,0.10);
+      padding: 3px 7px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .pf-btn:hover, .pf-btn.active {
+      color: rgba(0,0,0,0.91);
+      border-color: rgba(0,0,0,0.455);
+      background: rgba(0,0,0,0.03);
+    }
+    /* Event card with totem thumbnails */
+    .event-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 14px 0 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      transition: opacity 0.25s;
+    }
+    .event-card:last-child { border-bottom: none; }
+    .event-card:hover { opacity: 0.72; }
+    .event-card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .event-card-name {
+      font-family: var(--body-serif);
+      font-size: 0.82rem;
+      color: rgba(0,0,0,0.92);
+    }
+    .event-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .event-card-date {
+      font-family: var(--sans);
+      font-size: 0.40rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.481);
+    }
+    .event-card-arrow {
+      font-size: 0.6rem;
+      color: rgba(0,0,0,0.676);
+    }
+    /* Totem thumbnail strip — 2 rows × 8 canvases */
+    .event-thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 19px);
+      gap: 3px;
+    }
+    .event-thumb-canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* ── VIEW COUNTER — status bar below Bitotem number in info panel ── */
+    .view-counter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0 14px;
+      margin-bottom: 2px;
+    }
+    .vc-bar-label {
+      font-family: var(--sans);
+      font-size: 0.38rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.676);
+    }
+    .vc-bar-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .vc-bar-count {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.676);
+    }
+
+    /* ── LEFT PANEL — mirror of info-side, 360px ── */
+    .left-panel {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 360px;
+      background: rgba(248,248,248,0.88);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-right: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      z-index: 20;
+      overflow: hidden;
+    }
+    /* Gallery view switcher */
+    #viewSwitcher {
+      display: flex;
+      flex-direction: column;
+      padding: 32px 24px 0;
+      gap: 20px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .vs-section-label {
+      font-family: var(--sans);
+      font-size: 0.50rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.35);
+      text-align: left;
+      margin-bottom: 2px;
+    }
+    /* Gallery card */
+    .vs-option {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+      border: 1.5px solid rgba(0,0,0,0.08);
+      overflow: hidden;
+      opacity: 0.52;
+      transition: border-color 0.28s, opacity 0.28s, box-shadow 0.28s;
+      background: #f4f4f4;
+      flex-shrink: 0;
+      border-radius: 3px;
+    }
+    .vs-option.active {
+      border-color: rgba(0,0,0,0.55);
+      opacity: 1;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+    }
+    .vs-option:hover:not(.active) {
+      opacity: 0.82;
+      border-color: rgba(0,0,0,0.22);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    /* Thumb wrap: square container for video preview */
+    .vs-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #e0e0e0;
+      overflow: hidden;
+    }
+    /* Vimeo preview iframe inside thumb */
+    .vs-thumb-iframe {
+      position: absolute;
+      /* center a 16:9 crop within the 1:1 square: scale up so height fills, crop sides */
+      top: 50%; left: 50%;
+      width: 177.78%;   /* 100% * (16/9) */
+      height: 100%;
+      transform: translate(-50%, -50%);
+      border: none;
+      pointer-events: none;
+    }
+    /* Transparent click overlay */
+    .vs-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+    /* Caption below thumb */
+    .vs-name {
+      font-family: var(--sans);
+      font-size: 0.60rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.65);
+      padding: 8px 12px 10px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      background: rgba(255,255,255,0.80);
+    }
+    .vs-sep { display: none; }
+
+    /* Horizontal breathing bar — pinned to the bottom */
+    .breath-bar {
+      margin-top: auto;           /* pushes it to the bottom */
+      border-top: 1px solid rgba(0,0,0,0.09);
+      padding: 14px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .breath-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .breath-bar-label {
+      font-family: var(--sans);
+      font-size: 0.52rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.42);
+    }
+    .breath-bar-value {
+      font-family: var(--sans);
+      font-size: 0.58rem;
+      color: rgba(0,0,0,0.68);
+      letter-spacing: 0.06em;
+    }
+    .breath-bar-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .breath-bar-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 2px;
+      border-radius: 1px;
+      cursor: pointer;
+      accent-color: rgba(0,0,0,0.65);
+      background: rgba(0,0,0,0.14);
+      outline: none;
+    }
+    .breath-bar-tick {
+      font-family: var(--sans);
+      font-size: 0.42rem;
+      color: rgba(0,0,0,0.32);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── AI 合影 TRIGGER ── */
+    .composite-trigger {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+    }
+    .composite-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 16px;
+      background: #111;
+      color: #f0f0f0;
+      border: none;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .composite-btn:hover { background: #000; transform: translateY(-1px); }
+
+    /* ── AI 合影 MODAL ── */
+    .cm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    .cm-overlay.open { opacity: 1; pointer-events: all; }
+    .cm-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.60);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .cm-panel {
+      position: relative;
+      width: 440px;
+      max-width: 92vw;
+      max-height: 90vh;
+      background: #f7f7f7;
+      padding: 42px 38px 36px;
+      overflow-y: auto;
+      transform: translateY(24px);
+      transition: transform 0.38s cubic-bezier(0.23,1,0.32,1);
+      z-index: 1;
+    }
+    .cm-overlay.open .cm-panel { transform: translateY(0); }
+    .cm-close {
+      position: absolute;
+      top: 14px; right: 16px;
+      background: none; border: none;
+      font-size: 1.15rem; color: rgba(0,0,0,0.455);
+      cursor: pointer; transition: color 0.2s;
+    }
+    .cm-close:hover { color: #000; }
+    .cm-step { display: none; }
+    .cm-step.active { display: block; }
+    .cm-title {
+      font-family: var(--serif);
+      font-size: 1.45rem; font-weight: 400;
+      color: #111; margin-bottom: 8px;
+    }
+    .cm-desc {
+      font-family: var(--body-serif);
+      font-size: 0.80rem; line-height: 1.8;
+      color: rgba(0,0,0,0.806); margin-bottom: 26px;
+    }
+    /* Upload */
+    .cm-upload-area {
+      border: 1px dashed rgba(0,0,0,0.22);
+      padding: 38px 16px; text-align: center;
+      cursor: pointer; margin-bottom: 18px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .cm-upload-area:hover, .cm-upload-area.dragover {
+      border-color: rgba(0,0,0,0.92);
+      background: rgba(0,0,0,0.02);
+    }
+    .cm-upload-icon { font-size: 1.6rem; opacity: 0.3; margin-bottom: 8px; }
+    .cm-upload-text {
+      font-family: var(--sans); font-size: 0.56rem;
+      letter-spacing: 0.16em; color: rgba(0,0,0,0.65); margin-bottom: 5px;
+    }
+    .cm-upload-hint {
+      font-family: var(--sans); font-size: 0.44rem;
+      letter-spacing: 0.12em; color: rgba(0,0,0,0.481);
+    }
+    .cm-preview { position: relative; margin-bottom: 18px; display: none; }
+    .cm-preview img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .cm-change-btn {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.65); color: #fff; border: none;
+      padding: 5px 10px; cursor: pointer;
+      font-family: var(--sans); font-size: 0.44rem; letter-spacing: 0.14em;
+    }
+    .cm-generate-btn {
+      width: 100%; padding: 13px;
+      background: #111; color: #f0f0f0; border: none; cursor: pointer;
+      font-family: var(--sans); font-size: 0.54rem;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      transition: opacity 0.3s;
+    }
+    .cm-generate-btn:disabled { opacity: 0.28; cursor: default; }
+    .cm-generate-btn:not(:disabled):hover { background: #000; }
+    /* Processing */
+    .cm-processing {
+      text-align: center; padding: 32px 0 16px;
+    }
+    .cm-spinner {
+      width: 52px; height: 52px; margin: 0 auto 20px;
+      border: 1.5px solid rgba(0,0,0,0.1);
+      border-top-color: #111; border-radius: 50%;
+      animation: cmSpin 1.1s linear infinite;
+    }
+    @keyframes cmSpin { to { transform: rotate(360deg); } }
+    .cm-proc-text {
+      font-family: var(--body-serif); font-size: 0.84rem;
+      color: rgba(0,0,0,0.78); margin-bottom: 6px;
+    }
+    .cm-proc-hint {
+      font-family: var(--sans); font-size: 0.46rem;
+      letter-spacing: 0.14em; color: rgba(0,0,0,0.325);
+    }
+    /* Result */
+    .cm-result-img-wrap { position: relative; margin-bottom: 16px; }
+    .cm-result-img-wrap img { width: 100%; display: block; }
+    .cm-consent-badge {
+      position: absolute; bottom: 10px; left: 10px;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.90);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+    }
+    .cb-dot { width: 7px; height: 7px; background: #2aaa2a; border-radius: 50%; }
+    .cb-text {
+      font-family: var(--sans); font-size: 0.43rem;
+      letter-spacing: 0.14em; color: rgba(0,0,0,0.845);
+    }
+    /* Consent block */
+    .cm-consent-block {
+      border: 1px solid rgba(0,0,0,0.09);
+      padding: 14px 16px; margin-bottom: 16px;
+    }
+    .cm-consent-statement {
+      font-family: var(--body-serif); font-size: 0.74rem;
+      line-height: 1.75; color: rgba(0,0,0,0.92); margin-bottom: 12px;
+    }
+    .cm-consent-label {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--sans); font-size: 0.48rem;
+      letter-spacing: 0.13em; color: rgba(0,0,0,0.65); cursor: pointer;
+    }
+    .cm-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .cm-act {
+      padding: 11px 8px;
+      border: 1px solid rgba(0,0,0,0.16);
+      background: transparent; cursor: pointer;
+      font-family: var(--sans); font-size: 0.48rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(0,0,0,0.92);
+      transition: border-color 0.25s, color 0.25s, background 0.25s;
+    }
+    .cm-act:disabled { opacity: 0.28; cursor: default; }
+    .cm-act:not(:disabled):hover { border-color: rgba(0,0,0,0.65); color: #111; }
+    .cm-act.primary { background: #111; border-color: #111; color: #f0f0f0; }
+    .cm-act.primary:not(:disabled):hover { background: #000; }
+    .cm-act.full { grid-column: span 2; }
+
+    /* ── BREATHING RATE CONTROL ── */
+    .breath-control {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s ease 0.45s forwards;
+    }
+    .breath-label {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.92);
+      margin-bottom: 14px;
+    }
+    .breath-value {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: rgba(0,0,0,0.92);
+      margin-bottom: 14px;
+      line-height: 1;
+    }
+    .breath-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .br-tick {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.481);
+      white-space: nowrap;
+    }
+    /* Custom range slider */
+    .br-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 1px;
+      background: rgba(0,0,0,0.18);
+      outline: none;
+      cursor: pointer;
+      border-radius: 1px;
+    }
+    .br-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #111;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .br-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+    .br-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #111;
+      border: none;
+      cursor: pointer;
+    }
+    .breath-hint {
+      margin-top: 10px;
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.20em;
+      color: rgba(0,0,0,0.676);
+    }
+
+    /* ── RESPONSIVE: tablet ── */
+    @media (max-width: 900px) {
+      .left-panel { display: none; }
+      .video-aspect { width: min(calc(100vw - 360px), calc((100vh - 60px) * 16 / 9)); }
+    }
+    @media (min-width: 901px) and (max-width: 1100px) {
+      .video-aspect { width: min(calc(100vw - 173px), calc((100vh - 60px) * 16 / 9)); }
+    }
+
+    /* ── RESPONSIVE: mobile ≤ 768px ── */
+    /* Mobile-only elements (hidden on desktop) */
+    .mob-prev-next { display: none; }
+    .mob-view-strip { display: none; }
+
+    @media (max-width: 768px) {
+      /* Scroll layout — vertical only */
+      html, body {
+        height: auto !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        max-width: 100vw;
+      }
+
+      .layout {
+        position: static !important;
+        height: auto !important;
+        display: block !important;
+        padding-top: 52px;
+        overflow-x: hidden;
+      }
+
+      /* Video: full-width, 50% taller than 16:9 */
+      .video-bg {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        aspect-ratio: 16 / 13.5;
+        height: auto !important;
+      }
+      .video-aspect {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .video-veil { display: none; }
+
+      /* Hide desktop-only panels */
+      .left-panel { display: none !important; }
+
+      /* Info panel: static, full width, below view strip */
+      .info-side {
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: 100vw;
+        height: auto !important;
+        overflow-x: hidden;
+        overflow-y: visible;
+        border-left: none !important;
+        border-top: 1px solid rgba(0,0,0,0.07);
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #f8f8f8 !important;
+        padding: 24px 20px 60px !important;
+      }
+
+      /* Nav: compact, hide center prev/next + counter */
+      .nav {
+        padding: 0 16px;
+        height: 52px;
+      }
+      .nav-center { display: none !important; }
+      .nav-counter { display: none; }
+      .nav-logo img { height: 36px; width: 36px; }
+
+      /* Show mobile-only elements */
+      .mob-prev-next { display: flex !important; }
+      .mob-view-strip { display: block !important; }
+
+      /* Info panel sizing tweaks */
+      .totem-number { font-size: 1.8rem; margin-bottom: 14px; }
+      .pattern-canvas { width: 72px; height: 72px; margin-bottom: 16px; }
+      .meta-label { font-size: 0.50rem; }
+      .meta-value { font-size: 0.82rem; }
+      .events-section-label { font-size: 0.50rem; }
+      .event-card-name { font-size: 0.78rem; }
+
+      /* Composite btn */
+      .composite-trigger { margin-top: 20px; }
+      .composite-btn { width: 100%; padding: 14px 0; font-size: 0.6rem; }
+
+      /* AI modal: bottom sheet style */
+      .cm-overlay { align-items: flex-end; }
+      .cm-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88vh;
+        border-radius: 16px 16px 0 0;
+        padding: 32px 24px 40px;
+        transform: translateY(100%);
+      }
+      .cm-overlay.open .cm-panel { transform: translateY(0); }
+    }
+
+    /* ── Mobile Prev/Next bar ── */
+    .mob-prev-next {
+      align-items: center;
+      justify-content: space-between;
+      background: #f0f0f0;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      padding: 0 16px;
+      height: 40px;
+      gap: 0;
+    }
+    .mob-arrow-btn {
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.75);
+      cursor: pointer;
+      padding: 8px 4px;
+      min-width: 44px;
+      min-height: 40px;
+      touch-action: manipulation;
+    }
+    .mob-arrow-btn:disabled { opacity: 0.2; }
+    .mob-totem-ctr {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.2em;
+      color: rgba(0,0,0,0.45);
+    }
+
+    /* ── Mobile View Strip ── */
+    .mob-view-strip {
+      background: #f0f0f0;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      padding: 14px 16px 12px;
+    }
+    .mob-vs-label {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.45);
+      margin-bottom: 10px;
+    }
+    .mob-vs-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mob-vs-option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mob-vs-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ddd;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .mob-vs-option.active .mob-vs-thumb {
+      border-color: #111;
+    }
+    .mob-vs-thumb iframe {
+      position: absolute;
+      /* 16:9 video centered in 1:1 square: scale up width */
+      width: 177.78%;
+      height: 100%;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border: none;
+      pointer-events: none;
+    }
+    .mob-vs-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+    .mob-vs-name {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.55);
+    }
+    .mob-vs-option.active .mob-vs-name { color: #111; font-weight: 500; }
+
+    /* ── Mobile Breathe ── */
+    .mob-breathe {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mob-breathe-lbl {
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mob-breathe-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 1px;
+      background: rgba(0,0,0,0.18);
+      outline: none;
+      cursor: pointer;
+      border-radius: 1px;
+    }
+    .mob-breathe-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #111;
+      cursor: pointer;
+    }
+    .mob-breathe-val {
+      font-family: var(--sans);
+      font-size: 0.50rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.6);
+      min-width: 32px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    /* ─── Si/C invert button + INDEX — light-nav overrides for totem.html ─── */
+    /* sub.css defaults to white text (dark pages); override to dark for light bg */
+    .nav .subnav-invert {
+      color: rgba(0,0,0,0.50);
+      border-color: rgba(0,0,0,0.18);
+    }
+    .nav .subnav-invert:hover,
+    .nav .subnav-invert.active {
+      color: rgba(0,0,0,0.85);
+      border-color: rgba(0,0,0,0.35);
+    }
+    /* match sub.css standard exactly */
+    .nav .subnav-right { gap: 12px; }
+    .nav .subnav-sep { color: rgba(0,0,0,0.15); }
+    .nav .subnav-index {
+      color: rgba(0,0,0,0.45);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+    .nav .subnav-index:hover { color: rgba(0,0,0,0.85); }
+    /* filter:invert(1) on <html> auto-flips all these dark colors to white when inverted */
+    /* ─── INDEX dropdown: always invert on totem.html ─── */
+    /* Si (html has filter:invert): html inverts menu light→ self re-inverts→ dark ✓ */
+    /* C  (html has no filter):     self-inverts dark→ light, matches light page    ✓ */
+    html[data-base-invert="1"] #sub-index-menu { filter: invert(1); }
+    /* ─── INDEX menu position: align under totem.html's 60px nav ─── */
+    #sub-index-menu { top: 64px; }
+  </style>
+  <link rel="stylesheet" href="sub.css">
+  <script src="js/i18n.js"></script>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <!-- Left: back -->
+  <a href="index.html#totems" class="nav-back" data-i18n="nav.all">All Bitotem</a>
+
+  <!-- Centre: ← PREV  [logo]  NEXT → (absolute) -->
+  <div class="nav-center">
+    <button class="nav-arrow" id="prevBtn">← PREV</button>
+    <a href="index.html" class="nav-logo">
+      <img src="images/logo-grid.png" alt="BITOTEM">
+    </a>
+    <button class="nav-arrow" id="nextBtn">NEXT →</button>
+  </div>
+
+  <!-- Right: counter + subnav-right (Si/C + INDEX, injected by sub-menu.js) -->
+  <div style="display:flex;align-items:center;gap:14px;">
+    <span class="nav-counter" id="navCounter"></span>
+    <span class="subnav-index" role="button" tabindex="0">INDEX</span>
+  </div>
+</nav>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="layout">
+
+  <!-- Video area — white bg, contains 16:9 iframe -->
+  <div class="video-bg" id="videoBg">
+    <div class="video-aspect" id="videoAspect">
+      <!-- iframe injected here by JS -->
+    </div>
+  </div>
+  <div class="video-veil"></div>
+
+  <!-- Left panel: view switcher + breathing rate bar -->
+  <div class="left-panel">
+    <div id="viewSwitcher"></div>
+    <div class="breath-bar">
+      <div class="breath-bar-top">
+        <span class="breath-bar-label">Breathe</span>
+        <span class="breath-bar-value" id="breathValueDisplay">1.0×</span>
+      </div>
+      <div class="breath-bar-track">
+        <span class="breath-bar-tick">0.25×</span>
+        <input type="range" class="breath-bar-slider" id="breathRateSlider"
+               min="0.25" max="4.0" step="0.05" value="1.0">
+        <span class="breath-bar-tick">4×</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Mobile: View strip + Breathe (直接在视频下方) ── -->
+  <div class="mob-view-strip">
+    <div class="mob-vs-label">View</div>
+    <div class="mob-vs-row" id="mobVsRow"></div>
+    <div class="mob-breathe">
+      <span class="mob-breathe-lbl">Breathe</span>
+      <input type="range" class="mob-breathe-slider" id="mobBreathSlider"
+             min="0.25" max="4.0" step="0.05" value="1.0">
+      <span class="mob-breathe-val" id="mobBreathVal">1.0×</span>
+    </div>
+  </div>
+
+  <!-- ── Mobile: Prev/Next bar ── -->
+  <div class="mob-prev-next">
+    <button class="mob-arrow-btn" id="mobPrevBtn">← PREV</button>
+    <span class="mob-totem-ctr" id="mobTotemCtr"></span>
+    <button class="mob-arrow-btn" id="mobNextBtn">NEXT →</button>
+  </div>
+
+  <!-- Glass info panel (right overlay) -->
+  <div class="info-side">
+    <div class="totem-number" id="totemNumber"></div>
+    <!-- Views status bar — below the Bitotem number -->
+    <div class="view-counter-bar">
+      <span class="vc-bar-label" data-i18n="totem.views">Views</span>
+      <span class="vc-bar-dot"></span>
+      <span class="vc-bar-count" id="vcCount">—</span>
+    </div>
+    <canvas class="pattern-canvas" id="patternCanvas" width="176" height="176"></canvas>
+    <div class="meta-list" id="metaList"></div>
+
+    <!-- Portfolio (events) -->
+    <div class="events-section" id="eventsSection">
+      <div class="portfolio-header">
+        <span class="events-section-label" data-i18n="totem.portfolio">Portfolio</span>
+        <div class="portfolio-filter">
+          <button class="pf-btn active" data-sort="date" data-i18n="totem.sort.date">Date</button>
+          <button class="pf-btn" data-sort="views" data-i18n="totem.sort.views">Views</button>
+        </div>
+      </div>
+      <!-- event cards injected by JS -->
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── AI 合影 MODAL ── -->
+<div class="cm-overlay" id="cmOverlay">
+  <div class="cm-backdrop" id="cmBackdrop"></div>
+  <div class="cm-panel">
+    <button class="cm-close" id="cmClose">×</button>
+
+    <!-- Step 1: Upload -->
+    <div class="cm-step active" id="cmStep1">
+      <div class="cm-title">与作品合影</div>
+      <div class="cm-desc">上传您的清晰正脸照片，AI 将生成您站在这件作品前的真实场景图像。</div>
+      <div class="cm-upload-area" id="cmUploadArea">
+        <input type="file" id="cmFileInput" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="cm-upload-icon">↑</div>
+        <div class="cm-upload-text">点击上传 或 拖拽到此处</div>
+        <div class="cm-upload-hint">建议：正脸 · 自然光 · JPG / PNG</div>
+      </div>
+      <div class="cm-preview" id="cmPreview">
+        <img id="cmPreviewImg" alt="preview">
+        <button class="cm-change-btn" id="cmChangeBtn">重新选择</button>
+      </div>
+      <button class="cm-generate-btn" id="cmGenerateBtn" disabled>开始生成合影</button>
+    </div>
+
+    <!-- Step 2: Processing -->
+    <div class="cm-step" id="cmStep2">
+      <div class="cm-processing">
+        <div class="cm-spinner"></div>
+        <div class="cm-proc-text">AI 正在将您置入作品空间…</div>
+        <div class="cm-proc-hint">通常需要 20 – 40 秒</div>
+      </div>
+    </div>
+
+    <!-- Step 3: Result + Consent + Share -->
+    <div class="cm-step" id="cmStep3">
+      <div class="cm-title">合影完成</div>
+      <div class="cm-result-img-wrap">
+        <img id="cmResultImg" alt="composite">
+        <div class="cm-consent-badge">
+          <div class="cb-dot"></div>
+          <span class="cb-text">本人真实意图 · 已签署授权</span>
+        </div>
+      </div>
+      <div class="cm-consent-block">
+        <div class="cm-consent-statement" id="cmConsentStatement"></div>
+        <label class="cm-consent-label">
+          <input type="checkbox" id="cmConsentCheck">
+          <span>我确认以上声明，同意本合影代表我的真实意图</span>
+        </label>
+      </div>
+      <div class="cm-actions">
+        <button class="cm-act" id="cmDownloadBtn" disabled>↓ 下载</button>
+        <button class="cm-act primary" id="cmShareBtn" disabled>分享链接</button>
+        <button class="cm-act full" id="cmAgainBtn">重新生成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA — Axiom encoding
+// Each digit defines which cells in its COLUMN are black (top→bottom)
+// 0=top1  1=2nd  2=3rd  3=bot1  4=top2  5=mid2  6=bot2  7=top3  8=bot3  9=all4
+// ══════════════════════════════════════
+const COL = {
+  '0':[1,0,0,0], '1':[0,1,0,0], '2':[0,0,1,0], '3':[0,0,0,1],
+  '4':[1,1,0,0], '5':[0,1,1,0], '6':[0,0,1,1], '7':[1,1,1,0],
+  '8':[0,1,1,1], '9':[1,1,1,1]
+};
+function decodePattern(numId) {
+  const cols = numId.split('').map(d => COL[d] || [0,0,0,0]);
+  // Transpose: column-major → row-major
+  return [0,1,2,3].map(r => [cols[0][r], cols[1][r], cols[2][r], cols[3][r]]);
+}
+function energyLabel(pattern) {
+  const yang = pattern.flat().reduce((a,b) => a+b, 0);
+  const yin  = 16 - yang;
+  const desc =
+    yang === 8  ? 'Equilibrium'   :
+    yang >= 12  ? 'Yang Ascendant':
+    yang >= 10  ? 'Yang Dominant' :
+    yang === 9  ? 'Yang Slight'   :
+    yang === 7  ? 'Yin Slight'    :
+    yang <= 4   ? 'Deep Yin'      : 'Yin Dominant';
+  return `${yang} : ${yin} — ${desc}`;
+}
+
+const TOTEMS_RAW = [
+  { num:'0958', vimeoId:'1171569806', epoch:'2024', collector:'—', location:'—' },
+  { num:'6644', vimeoId:'1171569685', epoch:'2024', collector:'—', location:'—' },
+  { num:'1331', vimeoId:'1171569604', epoch:'2024', collector:'—', location:'—' },
+  { num:'6100', vimeoId:'1171569508', epoch:'2024', collector:'—', location:'—' },
+  { num:'1462', vimeoId:'1171569398', epoch:'2024', collector:'—', location:'—' },
+  { num:'3367', vimeoId:'1171569259', epoch:'2024', collector:'—', location:'—' },
+  { num:'3900', vimeoId:'1171569187', epoch:'2025', collector:'—', location:'—' },
+  { num:'4556', vimeoId:'1171569067', epoch:'2025', collector:'—', location:'—' },
+  { num:'1748', vimeoId:'1171568946', epoch:'2025', collector:'—', location:'—' },
+  { num:'6529', vimeoId:'1171568822', epoch:'2025', collector:'—', location:'—' },
+  { num:'0479', vimeoId:'1171568691', epoch:'2025', collector:'—', location:'—' },
+  { num:'8848', vimeoId:'1171568513', epoch:'2025', collector:'—', location:'—' },
+  { num:'9559', vimeoId:'1171568403', epoch:'2026', collector:'—', location:'—' },
+  { num:'7959', vimeoId:'1171568299', epoch:'2026', collector:'—', location:'—' },
+  { num:'9879', vimeoId:'1171568160', epoch:'2026', collector:'—', location:'—' },
+  { num:'9999', vimeoId:'1171569913', epoch:'2026', collector:'—', location:'—' },
+];
+
+const totems = TOTEMS_RAW.map(t => ({
+  ...t,
+  pattern: decodePattern(t.num),
+}));
+
+/* ── MID-VIEW (中景) Vimeo IDs ── */
+const MID_VIMEO_IDS = {
+  '9879': '1171984017',
+  '7959': '1171983939',
+  '9559': '1171983855',
+  '8848': '1171983733',
+  '0479': '1171983634',
+  '6529': '1171983530',
+  '1748': '1171983429',
+  '4556': '1171983297',
+  '3900': '1171983209',
+  '3367': '1171983075',
+  '1462': '1171982974',
+  '6100': '1171982913',
+  '1331': '1171982863',
+  '6644': '1171982751',
+  '0958': '1171982627',
+  '9999': '1171982511',
+};
+
+let _curView = 'mid'; // 'mid' | 'far'  — mid is the primary/top view
+
+// ══════════════════════════════════════
+// ROUTING — read ?id=XXXX from URL
+// ══════════════════════════════════════
+function getIdFromURL() {
+  const params = new URLSearchParams(location.search);
+  // Support: ?id=0958  OR  /0958 (path last segment)
+  return params.get('id') || location.pathname.split('/').filter(Boolean).pop() || '';
+}
+
+// ══════════════════════════════════════
+// CANVAS BREATHING — single totem (sub-page)
+// More alive than homepage thumbnails, still meditative
+// ══════════════════════════════════════
+let _patternCells = []; // live cell data, updated on totem change
+
+function _setPattern(pattern) {
+  const flat = pattern.flat();
+  if (_patternCells.length === 0) {
+    // First init: create cell objects with random phases
+    _patternCells = flat.map((val) => ({
+      val,
+      phase: Math.random() * Math.PI * 2,
+      speed: (Math.PI * 2) / (5 + Math.random() * 4),
+    }));
+  } else {
+    // Totem changed: update val but keep existing phase/speed for smoothness
+    flat.forEach((val, i) => { _patternCells[i].val = val; });
+  }
+}
+
+(function _totemCanvasLoop() {
+  const canvas = document.getElementById('patternCanvas');
+  const ctx    = canvas.getContext('2d');
+  const RES    = canvas.width; // 208px internal
+
+  function draw() {
+    const t     = performance.now() / 1000;
+    const N     = 4;
+    const OUTER = 1;
+    const LGAP  = 1;
+    const cs    = (RES - 2 * OUTER - (N - 1) * LGAP) / N;
+
+    // Black fill → outer border + inner gaps = uniform 1px black lines
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, RES, RES);
+
+    _patternCells.forEach((cell, i) => {
+      const col = i % N;
+      const row = Math.floor(i / N);
+      const x0  = OUTER + col * (cs + LGAP);
+      const y0  = OUTER + row * (cs + LGAP);
+      const rx  = Math.round(x0);
+      const ry  = Math.round(y0);
+      const rw  = Math.round(x0 + cs) - rx;
+      const rh  = Math.round(y0 + cs) - ry;
+
+      const breathe = Math.sin(cell.speed * t + cell.phase);
+
+      if (!cell.val) {
+        // val=0: near-white — breathes 248→255
+        const v0 = Math.round(248 + (breathe * 0.5 + 0.5) * 7);
+        ctx.fillStyle = `rgb(${v0},${v0},${v0})`;
+        ctx.fillRect(rx, ry, rw, rh);
+      } else {
+        // val=1: black — breathes toward dark grey
+        const lv = Math.round((breathe * 0.5 + 0.5) * 0.06 * 255);
+        ctx.fillStyle = `rgb(${lv},${lv},${lv})`;
+        ctx.fillRect(rx, ry, rw, rh);
+      }
+    });
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+// ══════════════════════════════════════
+// EVENTS DATA — maps totem IDs to related events
+// ══════════════════════════════════════
+const ALL_NUMS = ['0958','6644','1331','6100','1462','3367','3900','4556','1748','6529','0479','8848','9559','7959','9879','9999'];
+
+const EVENTS_DATA = [
+  {
+    id:       'sv-opening-0315',
+    title:    '硅谷开幕展',
+    date:     '2026.03.15',
+    location: 'SVAAC · Silicon Valley',
+    totems:   ALL_NUMS,
+  },
+  {
+    id:       'sf-museum-0214',
+    title:    'SF Museum 展',
+    date:     '2025.02.14',
+    location: 'SF Museum · San Francisco',
+    totems:   ALL_NUMS,
+  },
+  {
+    id:       'hk-artexpo-0516',
+    title:    '香港文创博览会',
+    date:     '2024.05.16',
+    location: 'ARTHONG KONG EXPO · Hong Kong',
+    totems:   ALL_NUMS,
+  },
+  {
+    id:       'beijing-letsvision-2024',
+    title:    "Let's Vision 北京",
+    date:     '2024.03',
+    location: "Let's Vision · Beijing",
+    totems:   ALL_NUMS,
+  },
+];
+
+function getEventsForTotem(_num) {
+  // All totems are shown in all events
+  return EVENTS_DATA;
+}
+
+let currentIndex = 0;
+
+function init() {
+  const rawId = getIdFromURL().replace('#', '');
+  const idx = totems.findIndex(t => t.num === rawId);
+  currentIndex = idx >= 0 ? idx : 0;
+  renderTotem(currentIndex);
+}
+
+/* ── VIEW SWITCHER LOGIC ── */
+async function _loadVimeoThumb(vimeoId, imgEl) {
+  try {
+    const res = await fetch(`https://vimeo.com/api/v2/video/${vimeoId}.json`);
+    const data = await res.json();
+    if (data && data[0] && data[0].thumbnail_medium) {
+      imgEl.src = data[0].thumbnail_medium;
+    }
+  } catch (_) { /* keep grey placeholder */ }
+}
+
+function _switchToView(viewKey, vimeoId) {
+  if (_curView === viewKey) return;
+  _curView = viewKey;
+  const vs = document.getElementById('viewSwitcher');
+  vs.querySelectorAll('.vs-option').forEach(el =>
+    el.classList.toggle('active', el.dataset.view === viewKey)
+  );
+  const vAspect = document.getElementById('videoAspect');
+  const iframe = vAspect.querySelector('iframe');
+  if (iframe) {
+    iframe.src = `https://player.vimeo.com/video/${vimeoId}?autoplay=1&loop=1&muted=1&controls=0&title=0&byline=0&portrait=0`;
+    _initVimeoPlayer(iframe);
+  }
+}
+
+function _renderViewSwitcher(t) {
+  const views = [
+    { key: 'mid', label: 'Mid View', vimeoId: MID_VIMEO_IDS[t.num] || t.vimeoId },
+    { key: 'far', label: 'Gallery View', vimeoId: t.vimeoId },
+  ];
+
+  // ── Desktop switcher ──
+  const vs = document.getElementById('viewSwitcher');
+  vs.innerHTML = '';
+  const lbl = document.createElement('div');
+  lbl.className = 'vs-section-label';
+  lbl.textContent = 'View';
+  vs.appendChild(lbl);
+
+  views.forEach((v) => {
+    const opt = document.createElement('div');
+    opt.className = 'vs-option' + (_curView === v.key ? ' active' : '');
+    opt.dataset.view = v.key;
+    const wrap = document.createElement('div');
+    wrap.className = 'vs-thumb-wrap';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'vs-thumb-iframe';
+    iframe.src = `https://player.vimeo.com/video/${v.vimeoId}?background=1&autoplay=1&loop=1&muted=1&controls=0`;
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.loading = 'lazy';
+    wrap.appendChild(iframe);
+    const overlay = document.createElement('div');
+    overlay.className = 'vs-thumb-overlay';
+    overlay.addEventListener('click', () => _switchToView(v.key, v.vimeoId));
+    wrap.appendChild(overlay);
+    const name = document.createElement('div');
+    name.className = 'vs-name';
+    name.textContent = v.label;
+    opt.appendChild(wrap);
+    opt.appendChild(name);
+    vs.appendChild(opt);
+  });
+
+  // ── Mobile view switcher ──
+  const mobRow = document.getElementById('mobVsRow');
+  if (!mobRow) return;
+  mobRow.innerHTML = '';
+
+  views.forEach((v) => {
+    const opt = document.createElement('div');
+    opt.className = 'mob-vs-option' + (_curView === v.key ? ' active' : '');
+    opt.dataset.view = v.key;
+
+    const thumb = document.createElement('div');
+    thumb.className = 'mob-vs-thumb';
+
+    const mif = document.createElement('iframe');
+    mif.src = `https://player.vimeo.com/video/${v.vimeoId}?background=1&autoplay=1&loop=1&muted=1&controls=0`;
+    mif.allow = 'autoplay; fullscreen';
+    mif.loading = 'lazy';
+    thumb.appendChild(mif);
+
+    const ov = document.createElement('div');
+    ov.className = 'mob-vs-thumb-overlay';
+    ov.addEventListener('click', () => {
+      _switchToView(v.key, v.vimeoId);
+      // Sync active state in mobile row
+      mobRow.querySelectorAll('.mob-vs-option').forEach(el =>
+        el.classList.toggle('active', el.dataset.view === v.key)
+      );
+    });
+    thumb.appendChild(ov);
+
+    const name = document.createElement('div');
+    name.className = 'mob-vs-name';
+    name.textContent = v.label;
+
+    opt.appendChild(thumb);
+    opt.appendChild(name);
+    mobRow.appendChild(opt);
+  });
+}
+
+function renderTotem(idx) {
+  const t = totems[idx];
+  if (!t) return;
+
+  // Update URL without reload
+  const newUrl = `totem.html?id=${t.num}`;
+  history.replaceState(null, '', newUrl);
+
+  // Update page title
+  document.title = `Bitotem #${t.num} — BITOTEM`;
+
+  // Totem number
+  const numEl = document.getElementById('totemNumber');
+  numEl.style.animation = 'none';
+  numEl.offsetHeight; // reflow
+  numEl.style.animation = '';
+  numEl.textContent = `Bitotem #${t.num}`;
+
+  // Pattern canvas — reset animation then update data
+  const pc = document.getElementById('patternCanvas');
+  pc.style.animation = 'none';
+  pc.offsetHeight;
+  pc.style.animation = '';
+  _setPattern(t.pattern);
+
+  // Meta
+  const ml = document.getElementById('metaList');
+  ml.innerHTML = '';
+  ml.style.animation = 'none';
+  ml.offsetHeight;
+  ml.style.animation = '';
+
+  const metaItems = [
+    { label: I18N.t('meta.energy'),  value: energyLabel(t.pattern) },
+    { label: I18N.t('meta.epoch'),     value: t.epoch     },
+    { label: I18N.t('meta.collector'), value: t.collector },
+    { label: I18N.t('meta.location'),  value: t.location  },
+    {
+      label: I18N.t('meta.creator'),
+      value: `<a href="https://x.com/sbh_studio" target="_blank" rel="noopener"
+                  style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(0,0,0,0.18);padding-bottom:1px;transition:border-color .25s;"
+                  onmouseover="this.style.borderColor='rgba(0,0,0,0.6)'"
+                  onmouseout="this.style.borderColor='rgba(0,0,0,0.18)'">
+                  Bohan Sun <span style="font-size:0.7em;opacity:0.45;letter-spacing:0.08em;">@sbh_studio ↗</span>
+              </a>`,
+      raw: true,
+    },
+  ];
+  metaItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'meta-item';
+    const valHtml = item.raw ? item.value
+      : `<div class="meta-value ${item.cls || ''}" style="white-space:pre-line">${item.value}</div>`;
+    div.innerHTML = `<div class="meta-label">${item.label}</div>${valHtml}`;
+    ml.appendChild(div);
+  });
+
+  // Video — inject into aspect-ratio box, respecting current view
+  const vAspect = document.getElementById('videoAspect');
+  const existingIframe = vAspect.querySelector('iframe');
+  if (existingIframe) existingIframe.remove();
+
+  const activeVimeoId = _curView === 'mid' && MID_VIMEO_IDS[t.num]
+    ? MID_VIMEO_IDS[t.num]
+    : t.vimeoId;
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'vimeoIframe';
+  iframe.src = `https://player.vimeo.com/video/${activeVimeoId}?autoplay=1&loop=1&muted=1&controls=0&title=0&byline=0&portrait=0`;
+  iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+  iframe.allowFullscreen = true;
+  vAspect.appendChild(iframe);
+
+  // Render view switcher (thumbnails + labels)
+  _renderViewSwitcher(t);
+
+  // Reset view count display
+  const vcEl = document.getElementById('vcCount');
+  if (vcEl) vcEl.textContent = '—';
+
+  // Wire Vimeo Player API for playback rate
+  _initVimeoPlayer(iframe);
+
+  // Portfolio: render event cards, wired to sort filter
+  const evSec = document.getElementById('eventsSection');
+  const allEvCards = getEventsForTotem(t.num);
+
+  function _renderPortfolio(sortBy) {
+    evSec.style.display = 'none'; return; // TODO: unhide when portfolio data is ready
+    evSec.querySelectorAll('.event-card').forEach(el => el.remove());
+    if (allEvCards.length === 0) { evSec.style.display = 'none'; return; }
+    evSec.style.display = '';
+
+    // Sort
+    const sorted = [...allEvCards].sort((a, b) => {
+      if (sortBy === 'views') {
+        const va = parseInt(localStorage.getItem(`bv_event_${a.id}`) || 0);
+        const vb = parseInt(localStorage.getItem(`bv_event_${b.id}`) || 0);
+        return vb - va;
+      }
+      // default: date desc (newest first)
+      return b.date.localeCompare(a.date);
+    });
+
+    sorted.forEach(ev => {
+      const a = document.createElement('a');
+      a.className = 'event-card';
+      a.href = `events.html?event=${ev.id}&totem=${t.num}`;
+
+      const hdr = document.createElement('div');
+      hdr.className = 'event-card-header';
+      hdr.innerHTML = `
+        <span class="event-card-name">${ev.title}</span>
+        <span class="event-card-meta">
+          <span class="event-card-date">${ev.date}</span>
+          <span class="event-card-arrow">→</span>
+        </span>`;
+      a.appendChild(hdr);
+      evSec.appendChild(a);
+    });
+  }
+
+  let _currentSort = 'date';
+  _renderPortfolio(_currentSort);
+  evSec.style.display = 'none'; // TODO: unhide when portfolio data is ready
+
+  // Filter buttons
+  evSec.querySelectorAll('.pf-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sort === _currentSort);
+    btn.addEventListener('click', () => {
+      _currentSort = btn.dataset.sort;
+      evSec.querySelectorAll('.pf-btn').forEach(b => b.classList.toggle('active', b === btn));
+      _renderPortfolio(_currentSort);
+    });
+  });
+
+  // Re-render meta on language change
+  document.addEventListener('langchange', () => renderTotem(idx));
+
+  // Track view
+  _trackView(t.num);
+
+  // Prev / Next
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === totems.length - 1;
+  document.getElementById('navCounter').textContent = `${idx + 1} / ${totems.length}`;
+  // Sync mobile nav
+  if (window._syncMobNav) window._syncMobNav();
+}
+
+// ══════════════════════════════════════
+// MINI PATTERN RENDERER — for event thumbnail strips
+// ══════════════════════════════════════
+function _drawMiniPattern(canvas, pattern) {
+  const CELL = 4;   // px per cell
+  const GAP  = 1;   // px between cells
+  const N    = 4;   // grid size
+  canvas.width  = N * CELL + (N - 1) * GAP; // 19px
+  canvas.height = N * CELL + (N - 1) * GAP;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const val = pattern[r * N + c]; // 1=black, 0=near-white
+      ctx.fillStyle = val === 1 ? '#111111' : '#e8e8e8';
+      ctx.fillRect(c * (CELL + GAP), r * (CELL + GAP), CELL, CELL);
+    }
+  }
+}
+
+// ══════════════════════════════════════
+// VIEW COUNTER — persistent via Vercel KV, degrades to localStorage
+// ══════════════════════════════════════
+async function _trackView(totemNum) {
+  const vcEl = document.getElementById('vcCount'); // status bar below Bitotem number
+  try {
+    // Increment on server (Vercel KV)
+    const res = await fetch(`/api/views?id=${totemNum}`, { method: 'POST' });
+    if (res.ok) {
+      const { count } = await res.json();
+      vcEl.textContent = Number(count).toLocaleString();
+      return;
+    }
+  } catch (_) { /* offline / local preview */ }
+
+  // Fallback: localStorage (local only, not shared across users)
+  const key = `bv_${totemNum}`;
+  const n = (parseInt(localStorage.getItem(key)) || 0) + 1;
+  localStorage.setItem(key, n);
+  vcEl.textContent = n.toLocaleString();
+}
+
+// ── Invert + INDEX handled by sub-menu.js ──
+
+// ── PREV / NEXT ──
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (currentIndex > 0) { currentIndex--; renderTotem(currentIndex); }
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (currentIndex < totems.length - 1) { currentIndex++; renderTotem(currentIndex); }
+});
+
+// ── MOBILE: Prev/Next bar ──
+(function wireMobNav() {
+  const pBtn = document.getElementById('mobPrevBtn');
+  const nBtn = document.getElementById('mobNextBtn');
+  const ctr  = document.getElementById('mobTotemCtr');
+  if (!pBtn) return;
+  function syncMobNav() {
+    pBtn.disabled = currentIndex === 0;
+    nBtn.disabled = currentIndex === totems.length - 1;
+    ctr.textContent = `${currentIndex + 1} / ${totems.length}`;
+  }
+  pBtn.addEventListener('click', () => {
+    if (currentIndex > 0) { currentIndex--; renderTotem(currentIndex); syncMobNav(); }
+  });
+  nBtn.addEventListener('click', () => {
+    if (currentIndex < totems.length - 1) { currentIndex++; renderTotem(currentIndex); syncMobNav(); }
+  });
+  // Also patch renderTotem to sync after each call
+  const _origRender = renderTotem;
+  // eslint-disable-next-line no-global-assign
+  window._syncMobNav = syncMobNav;
+  syncMobNav();
+})();
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft'  && currentIndex > 0)                  { currentIndex--; renderTotem(currentIndex); }
+  if (e.key === 'ArrowRight' && currentIndex < totems.length - 1)  { currentIndex++; renderTotem(currentIndex); }
+  if (e.key === 'Escape') location.href = 'index.html#totems';
+});
+
+// ══════════════════════════════════════
+// VIMEO PLAYER SDK — playback rate control
+// ══════════════════════════════════════
+let _vimeoPlayer = null;
+let _pendingRate  = 1.0;
+
+// Load Vimeo Player SDK once
+(function loadVimeoSDK() {
+  if (window.Vimeo) return;
+  const s = document.createElement('script');
+  s.src = 'https://player.vimeo.com/api/player.js';
+  document.head.appendChild(s);
+})();
+
+function _initVimeoPlayer(iframe) {
+  _vimeoPlayer = null;
+  function tryInit() {
+    if (window.Vimeo && window.Vimeo.Player) {
+      _vimeoPlayer = new Vimeo.Player(iframe);
+      // Apply pending rate after player is ready
+      _vimeoPlayer.ready().then(() => {
+        _vimeoPlayer.setPlaybackRate(_pendingRate).catch(() => {});
+      });
+    } else {
+      setTimeout(tryInit, 200);
+    }
+  }
+  tryInit();
+}
+
+// Breathing rate slider (desktop + mobile in sync)
+const _slider     = document.getElementById('breathRateSlider');
+const _display    = document.getElementById('breathValueDisplay');
+const _mobSlider  = document.getElementById('mobBreathSlider');
+const _mobDisplay = document.getElementById('mobBreathVal');
+
+function _applyBreathRate(rate) {
+  _pendingRate = rate;
+  const label = rate.toFixed(2).replace(/\.?0+$/, '') + '×';
+  if (_display)    _display.textContent  = label;
+  if (_mobDisplay) _mobDisplay.textContent = label;
+  if (_slider)     _slider.value = rate;
+  if (_mobSlider)  _mobSlider.value = rate;
+  if (_vimeoPlayer) _vimeoPlayer.setPlaybackRate(rate).catch(() => {});
+}
+
+if (_slider) _slider.addEventListener('input', function () {
+  _applyBreathRate(parseFloat(this.value));
+});
+if (_mobSlider) _mobSlider.addEventListener('input', function () {
+  _applyBreathRate(parseFloat(this.value));
+});
+
+// ══════════════════════════════════════
+// AI 合影 SYSTEM
+// ══════════════════════════════════════
+let _userImageBase64 = null;
+let _compositeResultUrl = null;
+let _consentToken = null;
+
+const cmOverlay    = document.getElementById('cmOverlay');
+const cmBackdrop   = document.getElementById('cmBackdrop');
+const cmClose      = document.getElementById('cmClose');
+const compositeBtn = document.getElementById('compositeBtn'); // may be null (button removed)
+const cmUploadArea = document.getElementById('cmUploadArea');
+const cmFileInput  = document.getElementById('cmFileInput');
+const cmPreview    = document.getElementById('cmPreview');
+const cmPreviewImg = document.getElementById('cmPreviewImg');
+const cmChangeBtn  = document.getElementById('cmChangeBtn');
+const cmGenerateBtn= document.getElementById('cmGenerateBtn');
+const cmResultImg  = document.getElementById('cmResultImg');
+const cmConsentCheck = document.getElementById('cmConsentCheck');
+const cmDownloadBtn  = document.getElementById('cmDownloadBtn');
+const cmShareBtn     = document.getElementById('cmShareBtn');
+const cmAgainBtn     = document.getElementById('cmAgainBtn');
+
+function cmShowStep(n) {
+  ['cmStep1','cmStep2','cmStep3'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', i + 1 === n);
+  });
+}
+function cmOpen()  { cmOverlay.classList.add('open');    cmShowStep(1); }
+function cmClose_() { cmOverlay.classList.remove('open'); resetComposite(); }
+
+compositeBtn?.addEventListener('click', cmOpen);
+cmClose.addEventListener('click', cmClose_);
+cmBackdrop.addEventListener('click', cmClose_);
+
+// File upload
+cmUploadArea.addEventListener('click', () => cmFileInput.click());
+cmChangeBtn.addEventListener('click',  () => { cmFileInput.click(); });
+cmFileInput.addEventListener('change', handleFileSelect);
+
+cmUploadArea.addEventListener('dragover',  e => { e.preventDefault(); cmUploadArea.classList.add('dragover'); });
+cmUploadArea.addEventListener('dragleave', ()  => cmUploadArea.classList.remove('dragover'));
+cmUploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  cmUploadArea.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadImageFile(file);
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) loadImageFile(file);
+}
+
+function loadImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    _userImageBase64 = ev.target.result.split(',')[1]; // strip data:... prefix
+    cmPreviewImg.src = ev.target.result;
+    cmUploadArea.style.display = 'none';
+    cmPreview.style.display = 'block';
+    cmGenerateBtn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetComposite() {
+  _userImageBase64 = null;
+  _compositeResultUrl = null;
+  _consentToken = null;
+  cmUploadArea.style.display = '';
+  cmPreview.style.display = 'none';
+  cmPreviewImg.src = '';
+  cmGenerateBtn.disabled = true;
+  cmConsentCheck.checked = false;
+  cmDownloadBtn.disabled = true;
+  cmShareBtn.disabled = true;
+  cmFileInput.value = '';
+  cmShowStep(1);
+}
+
+cmAgainBtn.addEventListener('click', () => {
+  resetComposite();
+  cmShowStep(1);
+});
+
+// ── Generate composite ──
+cmGenerateBtn.addEventListener('click', async () => {
+  if (!_userImageBase64) return;
+  cmShowStep(2);
+
+  const t = totems[currentIndex];
+
+  try {
+    // ① Start prediction
+    const startRes = await fetch('/api/composite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageBase64: _userImageBase64,
+        totemNum: t.num,
+        totemEpoch: t.epoch,
+      })
+    });
+    const { predictionId, error: startErr } = await startRes.json();
+    if (startErr) throw new Error(startErr);
+
+    // ② Poll for result
+    let resultUrl = null;
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const pollRes = await fetch(`/api/status?id=${predictionId}`);
+      const { status, output, error: pollErr } = await pollRes.json();
+      if (pollErr || status === 'failed') throw new Error('生成失败，请重试');
+      if (status === 'succeeded' && output) { resultUrl = output; break; }
+    }
+    if (!resultUrl) throw new Error('生成超时，请重试');
+
+    _compositeResultUrl = resultUrl;
+    _consentToken = await _generateConsentToken(t.num, resultUrl);
+
+    cmResultImg.src = resultUrl;
+    document.getElementById('cmConsentStatement').textContent =
+      `我确认此合影代表我与 Bitotem #${t.num}（${t.epoch} Epoch）之间的真实连接。
+本图像由 AI 合成，包含我的面部特征，经过我本人授权生成。
+每次转发均需经过本人重新授权。`;
+
+    cmShowStep(3);
+  } catch (err) {
+    alert(err.message || '生成失败，请稍后重试');
+    cmShowStep(1);
+  }
+});
+
+// Consent checkbox enables download & share
+cmConsentCheck.addEventListener('change', function() {
+  cmDownloadBtn.disabled = !this.checked;
+  cmShareBtn.disabled    = !this.checked;
+});
+
+// Download
+cmDownloadBtn.addEventListener('click', () => {
+  if (!_compositeResultUrl) return;
+  const a = document.createElement('a');
+  a.href = _compositeResultUrl;
+  a.download = `bitotem-${totems[currentIndex].num}-composite.jpg`;
+  a.click();
+});
+
+// Share
+cmShareBtn.addEventListener('click', async () => {
+  const t = totems[currentIndex];
+  const shareUrl = `${location.origin}${location.pathname}?id=${t.num}&composite=${encodeURIComponent(_compositeResultUrl)}&token=${_consentToken}`;
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    const btn = cmShareBtn;
+    const orig = btn.textContent;
+    btn.textContent = '已复制 ✓';
+    setTimeout(() => { btn.textContent = orig; }, 2200);
+  } catch {
+    prompt('复制此链接分享：', shareUrl);
+  }
+});
+
+// ── Consent token (HMAC-SHA256 via Web Crypto) ──
+async function _generateConsentToken(totemNum, imageUrl) {
+  const msg = `${totemNum}|${imageUrl}|${Date.now()}`;
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode('bitotem-consent-v1'),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return btoa(String.fromCharCode(...new Uint8Array(sig))).slice(0, 24);
+}
+
+// ── Show composite if arriving via shared link ──
+(function checkSharedComposite() {
+  const params = new URLSearchParams(location.search);
+  const compositeUrl = params.get('composite');
+  const token = params.get('token');
+  if (!compositeUrl || !token) return;
+  // Show the composite result automatically after page load
+  setTimeout(() => {
+    _compositeResultUrl = compositeUrl;
+    _consentToken = token;
+    cmResultImg.src = compositeUrl;
+    const t = totems[currentIndex];
+    document.getElementById('cmConsentStatement').textContent =
+      `此合影由持有授权 token 的用户生成。\nBitotem #${t.num} · 授权签名: ${token}`;
+    cmConsentCheck.checked = true;
+    cmDownloadBtn.disabled = false;
+    cmShareBtn.disabled    = false;
+    cmOpen();
+    cmShowStep(3);
+  }, 800);
+})();
+
+init();
+
+// Left panel is now fixed 360px (mirrors right info-side) — no JS sizing needed.
+
+// ══════════════════════════════════════
+// NAV USER STATE
+// ══════════════════════════════════════
+(function renderNavUser() {
+  const container = document.getElementById('navUser');
+  if (!container) return;
+
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('bitotem_user')); } catch {}
+
+  if (!user) { return; }
+
+  // Signed in — show avatar + X handle (or name)
+  const avatar = user.picture
+    ? `<img src="${user.picture}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;opacity:0.80;">`
+    : '';
+  const handle = user.xHandle || user.name || user.email.split('@')[0];
+  const href = user.xHandle
+    ? `https://x.com/${user.xHandle.replace('@','')}`
+    : `signin.html`;
+
+  container.innerHTML = `
+    <a href="${href}" target="${user.xHandle ? '_blank' : '_self'}" rel="noopener"
+       style="font-family:'Helvetica Neue',sans-serif;font-size:0.50rem;letter-spacing:0.14em;color:rgba(0,0,0,0.494);text-decoration:none;display:flex;align-items:center;gap:7px;transition:color .25s;"
+       onmouseover="this.style.color='#111'" onmouseout="this.style.color='rgba(0,0,0,0.38)'">
+      ${avatar}
+      <span>${handle}</span>
+      ${user.xHandle ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' : ''}
+    </a>`;
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+
+<!-- ── INDEX dropdown menu (shared with all sub-pages via sub-menu.js) ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+<script src="sub-menu.js"></script>
+</body>
+</html>

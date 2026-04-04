@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — Acquire</title>
+  <meta name="description" content="Acquire a BITOTEM — Edition 1/1 generative art works." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <style>
+    .work-spec-block {
+      border: 0.5px solid rgba(255,255,255,0.09);
+      padding: 24px;
+      margin: 32px 0;
+      font-size: 12px; line-height: 2.2;
+    }
+    .work-spec-title {
+      font-size: 13px; color: var(--fg-high);
+      letter-spacing: 0.06em; margin-bottom: 12px;
+    }
+    .work-spec-line { color: var(--fg-low); }
+    .work-spec-price {
+      margin-top: 16px; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(255,255,255,0.39);
+    }
+
+    .collection-list {
+      list-style: none; font-size: 12px; line-height: 2.4;
+      color: rgba(255,255,255,0.39); margin: 12px 0 0;
+    }
+    .collection-list li::before {
+      content: '— ';
+      color: rgba(255,255,255,0.13);
+    }
+
+    .form-wrap {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .form-confirm {
+      display: none;
+      padding: 20px 0;
+      font-size: 12px; line-height: 2.0;
+      color: rgba(255,255,255,0.52);
+      letter-spacing: 0.06em;
+    }
+    .form-confirm.visible { display: block; }
+
+    .form-alt {
+      margin-top: 32px; font-size: 11px;
+      color: rgba(255,255,255,0.29); letter-spacing: 0.06em;
+    }
+
+    /* Honeypot hidden field */
+    .hp-field { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link active">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="page-main">
+
+  <h1 class="page-title">Acquire</h1>
+
+  <!-- Work specification -->
+  <span class="section-label">Work</span>
+
+  <div class="work-spec-block">
+    <div class="work-spec-title">Bitotem · Edition 1/1</div>
+    <div class="work-spec-line">Algorithmic system, aluminum, custom square display</div>
+    <div class="work-spec-line">64 × 64 × 8 cm (25.2 × 25.2 × 3.1 in)</div>
+    <div class="work-spec-line">Embedded Raspberry Pi, custom Linux runtime</div>
+    <div class="work-spec-price">Price upon request</div>
+  </div>
+
+  <!-- Institutional collections -->
+  <span class="section-label">Institutional Collections</span>
+  <ul class="collection-list">
+    <li>Guimet Museum · Paris</li>
+    <li>CAFA Art Museum · Beijing</li>
+  </ul>
+
+  <hr class="divider">
+
+  <!-- Inquiry form -->
+  <span class="section-label">Inquiry</span>
+
+  <form class="form-wrap" id="inquiry-form" novalidate>
+
+    <!-- Honeypot — bots fill this, humans don't -->
+    <div class="hp-field" aria-hidden="true">
+      <input type="text" name="_hp" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="form-field">
+      <label for="f-name">Name</label>
+      <input type="text" id="f-name" name="name" autocomplete="name" required>
+    </div>
+
+    <div class="form-field">
+      <label for="f-email">Email</label>
+      <input type="email" id="f-email" name="email" autocomplete="email" required>
+    </div>
+
+    <div class="form-field">
+      <label for="f-message">Message</label>
+      <textarea id="f-message" name="message" rows="5" placeholder="Your inquiry..."></textarea>
+    </div>
+
+    <div class="form-field">
+      <label for="f-totem">Interested in Bitotem # (optional)</label>
+      <input type="text" id="f-totem" name="totem_id" maxlength="4" placeholder="e.g. 3367">
+    </div>
+
+    <button type="submit" class="form-submit">SEND INQUIRY</button>
+  </form>
+
+  <div class="form-confirm" id="form-confirm">
+    Inquiry received.<br>
+    We will respond within 48 hours.
+  </div>
+
+  <p class="form-alt">
+    Or contact directly:<br>
+    <a href="mailto:collect@bitotem.com">collect@bitotem.com</a>
+  </p>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>
+  © 2026 Bohan Sun<br>
+  <span id="footer-count">C — · Si —</span>
+</footer>
+
+<!-- ── INDEX overlay ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+<script>
+(function () {
+  // Footer count
+  const BASE_C = 847, BASE_Si = 224;
+  const fc = document.getElementById('footer-count');
+  if (fc) {
+    try {
+      fc.textContent = 'C ' + (BASE_C + parseInt(localStorage.getItem('bt_c') || '0', 10))
+                    + ' · Si ' + (BASE_Si + parseInt(localStorage.getItem('bt_si') || '0', 10));
+    } catch (e) {}
+  }
+
+  // Form submission
+  const form    = document.getElementById('inquiry-form');
+  const confirm = document.getElementById('form-confirm');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    // Honeypot check
+    const hp = form.querySelector('input[name="_hp"]');
+    if (hp && hp.value) return; // bot detected, silently drop
+
+    const name  = form.querySelector('#f-name').value.trim();
+    const email = form.querySelector('#f-email').value.trim();
+    if (!name || !email) return;
+
+    const body = {
+      name,
+      email,
+      message:  form.querySelector('#f-message').value.trim(),
+      totem_id: form.querySelector('#f-totem').value.trim(),
+    };
+
+    // Submit to backend (POST /api/collect) — gracefully degrades if no backend
+    fetch('/api/collect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch(() => {}); // no-op if endpoint doesn't exist yet
+
+    // Always show confirmation to user
+    form.style.display = 'none';
+    confirm.classList.add('visible');
+  });
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

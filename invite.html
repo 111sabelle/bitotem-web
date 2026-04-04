@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Reception — BITOTEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:    #f7f7f5;
+      --ink:   #0d0d0d;
+      --mid:   rgba(13,13,13,0.60);
+      --dim:   rgba(13,13,13,0.38);
+      --sans:  'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed;
+      top:0; left:0; right:0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 44px;
+      z-index: 200;
+      background: rgba(247,247,245,0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(13,13,13,0.06);
+    }
+    .nav-back {
+      font-family: var(--sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--ink); }
+    .nav-title {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.52em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-actions { display:flex; align-items:center; gap:10px; }
+    .nav-btn {
+      font-family: var(--sans);
+      font-size: 0.5rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      background: none;
+      border: 1px solid rgba(13,13,13,0.2);
+      cursor: pointer;
+      padding: 6px 14px;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--ink); border-color: rgba(13,13,13,0.55); }
+    .nav-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .nav-btn.primary:hover { opacity: 0.8; }
+    .nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    /* ── PAGE OUTER — dark surround so card stands out ── */
+    .page-outer {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 0 32px;
+      background: #e2e0db;
+    }
+
+    /* ── CARD FRAME — phone screen proportions 390×844 ── */
+    .card-frame {
+      width: 390px;
+      height: 844px;
+      background: #f8f8f6;
+      border-radius: 18px;
+      box-shadow: 0 16px 72px rgba(13,13,13,0.22), 0 0 0 1px rgba(13,13,13,0.08);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+      animation: ledToCrt 20s ease-in-out infinite;
+    }
+
+    /* ── POSTER fills card ── */
+    .poster {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 28px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .edition-note, .edition-note-l { display: none; }
+
+    /* Eyebrow */
+    .eyebrow {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.46em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 22px;
+    }
+
+    /* BITOTEM — weight 400, shifted right, black breathing pulse */
+    @keyframes titleBreathe {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.62; }
+    }
+    .poster-title {
+      font-family: var(--sans);
+      font-size: 56px;
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 24px;
+      animation: titleBreathe 2.2s ease-in-out infinite;
+    }
+
+    /* ── LED → CRT morph animations (20s cycle, CRT peak at 10s) ── */
+
+    /* Card-level: contrast/brightness/sepia shift */
+    @keyframes ledToCrt {
+      0%, 100% { filter: none; }
+      50%      { filter: contrast(0.88) brightness(0.94) saturate(0.35) sepia(0.14); }
+    }
+    /* Phosphor vignette + warm tint overlay */
+    @keyframes crtVignette {
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 1; }
+    }
+    /* CRT stronger scanlines on grid */
+    @keyframes crtScanFade {
+      0%, 100% { opacity: 0; }
+      50%      { opacity: 1; }
+    }
+    /* Grid phosphor blur: LED sharp → CRT soft (50% reduced blur) */
+    @keyframes gridBlurAnim {
+      0%, 100% { filter: blur(1px);  }
+      50%      { filter: blur(2.75px) brightness(1.08); }
+    }
+
+    /* Canvas grid wrapper */
+    .grid-wrap {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    /* LED base scanlines (always present, thin) */
+    .grid-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,0.052) 3px,
+        rgba(0,0,0,0.052) 4px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* CRT stronger scanlines with faint glow band — fades in */
+    .grid-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.06) 0px,
+        rgba(255,255,255,0.06) 1px,
+        transparent 1px,
+        transparent 2px,
+        rgba(0,0,0,0.22) 2px,
+        rgba(0,0,0,0.22) 4px
+      );
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      animation: crtScanFade 20s ease-in-out infinite;
+    }
+
+    #gridCanvas {
+      display: block;
+      opacity: 0.7;
+      filter: blur(1px);
+      animation: gridBlurAnim 20s ease-in-out infinite;
+    }
+
+    /* CRT phosphor vignette + warm phosphor cast — fades in over card */
+    .card-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse 90% 85% at 50% 45%,
+          transparent 42%,
+          rgba(0,0,0,0.52) 100%),
+        linear-gradient(180deg,
+          rgba(18,14,2,0.05) 0%,
+          rgba(2,12,8,0.05) 100%);
+      opacity: 0;
+      animation: crtVignette 20s ease-in-out infinite;
+    }
+
+    /* Card scanline texture (LED base — very faint) */
+    .card-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 5px,
+        rgba(0,0,0,0.011) 5px,
+        rgba(0,0,0,0.011) 6px
+      );
+      pointer-events: none;
+      z-index: 50;
+      border-radius: inherit;
+    }
+
+    /* Energy readout */
+    .energy-line {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-top: 10px;
+    }
+
+    /* Subtitle */
+    .poster-subtitle {
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 14px;
+    }
+
+    /* Artist */
+    .poster-artist {
+      font-family: var(--sans);
+      font-size: 19px;
+      font-weight: 300;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    /* Rule */
+    .poster-rule {
+      width: 40px; height: 1px;
+      background: rgba(13,13,13,0.18);
+      margin: 0 auto 18px;
+    }
+
+    /* Invitation line */
+    .invite-line {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      color: var(--mid);
+      margin-bottom: 20px;
+    }
+
+    /* Info block — vertical stack, each row is a single horizontal line */
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .info-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+    .info-label {
+      font-family: var(--sans);
+      font-size: 8px;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+    .info-sep {
+      color: var(--dim);
+      font-size: 8px;
+      opacity: 0.5;
+    }
+    .info-value {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    /* Venue block */
+    .venue-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .venue-name {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(13,13,13,0.2);
+      padding-bottom: 1px;
+      transition: border-color .2s;
+    }
+    .venue-name:hover { border-color: var(--ink); }
+    .venue-addr {
+      font-family: var(--sans);
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      color: var(--mid);
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.5;
+      transition: color .2s;
+    }
+    .venue-addr:hover { color: var(--ink); }
+
+    /* System badge */
+    .system-tag {
+      font-family: var(--sans);
+      font-size: 8.5px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--dim);
+      border: 1px solid rgba(13,13,13,0.16);
+      padding: 4px 14px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    /* URL */
+    .poster-url {
+      font-family: var(--sans);
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .poster-url:hover { color: var(--ink); }
+
+    /* ── VIDEO PROGRESS OVERLAY ── */
+    .export-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(247,247,245,0.96);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .export-overlay.active { display: flex; }
+    .export-title {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: var(--ink);
+    }
+    .export-sub {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+    .export-bar-wrap {
+      width: 220px;
+      height: 2px;
+      background: rgba(13,13,13,0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .export-bar {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: var(--ink);
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+    .export-cancel {
+      font-family: var(--sans);
+      font-size: 0.5rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    /* ── PRINT: only the card ── */
+    @media print {
+      .nav, .export-overlay, .edition-note, .edition-note-l { display: none !important; }
+      html, body { background: white !important; }
+      .page-outer { padding: 0; background: white; min-height: unset; display: block; }
+      .card-frame {
+        width: 100%; height: auto; aspect-ratio: 390/844;
+        border-radius: 0; box-shadow: none;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 600px) {
+      .nav { padding: 0 20px; }
+      .page-outer { padding: 64px 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Bitotem</a>
+  <a class="nav-title" href="index.html">BITOTEM</a>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="window.print()">Print</button>
+    <button class="nav-btn primary" id="exportBtn">Export Video</button>
+  </div>
+</nav>
+
+<!-- EXPORT PROGRESS -->
+<div class="export-overlay" id="exportOverlay">
+  <div class="export-title">BITOTEM</div>
+  <div class="export-sub" id="exportStatus">Rendering · 0 / 8s</div>
+  <div class="export-bar-wrap">
+    <div class="export-bar" id="exportBar"></div>
+  </div>
+  <button class="export-cancel" id="exportCancel">Cancel</button>
+</div>
+
+<!-- CARD FRAME -->
+<div class="page-outer">
+<div class="card-frame" id="cardFrame">
+<main class="poster" id="posterEl">
+
+  <div class="eyebrow">Opening Reception</div>
+
+  <h1 class="poster-title">BITOTEM</h1>
+
+  <!-- #9999 Canvas Grid -->
+  <div class="grid-wrap">
+    <canvas id="gridCanvas"></canvas>
+    <div class="energy-line" id="energyLine" style="display:none"></div>
+  </div>
+
+  <div class="poster-subtitle">A Finite-State Totemic System</div>
+  <div class="poster-artist">Bohan Sun</div>
+
+  <div class="poster-rule"></div>
+
+  <div class="invite-line">You are warmly invited.</div>
+
+  <div class="info-block">
+    <div class="info-row">
+      <span class="info-label">Opening</span>
+      <span class="info-sep">—</span>
+      <span class="info-value">March 15, 2026 · 3:00 pm</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Exhibition</span>
+      <span class="info-sep">—</span>
+      <span class="info-value">March 15 – April 5, 2026</span>
+    </div>
+  </div>
+
+  <!-- Venue block — moved directly above URL -->
+  <div class="venue-block">
+    <a class="venue-name"
+       href="https://www.google.com/maps/search/?api=1&query=150+E+Santa+Clara+St+Suite+B+San+Jose+CA+95113"
+       target="_blank" rel="noopener">
+      Silicon Valley Asian Art Center
+    </a>
+    <a class="venue-addr"
+       href="https://www.google.com/maps/search/?api=1&query=150+E+Santa+Clara+St+Suite+B+San+Jose+CA+95113"
+       target="_blank" rel="noopener">
+      150 E Santa Clara St. Suite B, San Jose CA 95113 &thinsp;↗
+    </a>
+  </div>
+
+  <a href="https://bitotem.com" class="poster-url">bitotem.com</a>
+
+</main>
+</div><!-- /.card-frame -->
+</div><!-- /.page-outer -->
+
+
+<script>
+// ══════════════════════════════════════
+// 16 BITOTEM PATTERNS — cycle through all states
+// COL mapping identical to totem.html
+// ══════════════════════════════════════
+const COL = {
+  '0':[1,0,0,0],'1':[0,1,0,0],'2':[0,0,1,0],'3':[0,0,0,1],
+  '4':[1,1,0,0],'5':[0,1,1,0],'6':[0,0,1,1],'7':[1,1,1,0],
+  '8':[0,1,1,1],'9':[1,1,1,1]
+};
+function decodePattern(numId) {
+  const cols = numId.split('').map(d => COL[d] || [0,0,0,0]);
+  return [0,1,2,3].map(r => [cols[0][r],cols[1][r],cols[2][r],cols[3][r]]);
+}
+function energyLabel(flat) {
+  const yang = flat.reduce((a,b)=>a+b,0), yin = 16-yang;
+  const desc = yang===16?'Pure Yang':yang>=12?'Yang Ascendant':yang>=10?'Yang Dominant':
+    yang===9?'Yang Slight':yang===8?'Equilibrium':yang===7?'Yin Slight':
+    yang<=4?'Deep Yin':'Yin Dominant';
+  return `${yang} : ${yin} — ${desc}`;
+}
+
+// ── All 16 Bitotem patterns, randomly cycled ──
+const ALL_NUMS = ['0958','6644','1331','6100','1462','3367','3900','4556',
+                  '1748','6529','0479','8848','9559','7959','9879','9999'];
+const ALL_PATTERNS = ALL_NUMS.map(n => decodePattern(n).flat());
+
+// Per-cell params — each cell gets a fixed "depth level" for distinct gray tiers
+// yangBase: how dark this cell is when in yang state (5–75)
+// yinBase:  how light this cell is when in yin state (175–246)
+// speed/phase: breathing wave
+const BREATH = Array.from({length:16}, () => ({
+  speed:    0.28 + Math.random() * 0.72,   // 0.28–1.0 Hz
+  phase:    Math.random() * Math.PI * 2,
+  yangBase: 6 + Math.floor(Math.random() * 4) * 10,  // 6, 16, 26, 36  — narrower dark range
+  yinBase:  210 + Math.floor(Math.random() * 4) * 10 // 210, 220, 230, 240 — narrower light range
+}));
+
+// State machine: almost no hold, long smooth crossfade for continuous feel
+const HOLD_S  = 0.02;   // nearly instant hold
+const TRANS_S = 0.48;   // 0.48 + 0.02 ≈ 0.5s per cycle → 2 changes/s
+
+// ── Evenly distributed shuffle queue (Fisher-Yates) ──
+// Ensures every pattern appears exactly once per full cycle before repeating
+let _queue = [];
+function nextIdx(exclude) {
+  if (_queue.length === 0) {
+    _queue = Array.from({length: 16}, (_, i) => i);
+    for (let i = 15; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [_queue[i], _queue[j]] = [_queue[j], _queue[i]];
+    }
+  }
+  // If head equals current pattern, rotate it to second position
+  if (_queue[0] === exclude && _queue.length > 1) {
+    _queue.push(_queue.shift());
+  }
+  return _queue.shift();
+}
+
+// Keep pickRandom for video export (short duration, evenly dist. not needed)
+function pickRandom(exclude) {
+  let i; do { i = Math.floor(Math.random() * 16); } while (i === exclude);
+  return i;
+}
+
+let curIdx  = Math.floor(Math.random() * 16);
+let nxtIdx  = nextIdx(curIdx);
+let phaseT  = 0;
+let inTrans = false;
+function easeInOut(x) { return x < 0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
+
+function tickPhase(dt) {
+  phaseT += dt;
+  if (!inTrans && phaseT >= HOLD_S) {
+    inTrans = true; phaseT = 0;
+  } else if (inTrans && phaseT >= TRANS_S) {
+    curIdx = nxtIdx; nxtIdx = nextIdx(curIdx);
+    inTrans = false; phaseT = 0;
+    const el = document.getElementById('energyLine');
+    if (el) el.textContent = energyLabel(ALL_PATTERNS[curIdx]);
+  }
+}
+
+function getCellLerp(i) {
+  const prog = inTrans ? easeInOut(Math.min(1, phaseT / TRANS_S)) : 0;
+  return ALL_PATTERNS[curIdx][i] + (ALL_PATTERNS[nxtIdx][i] - ALL_PATTERNS[curIdx][i]) * prog;
+}
+
+// ── CANVAS GRID ──
+const canvas = document.getElementById('gridCanvas');
+const CELL_PX = 40;
+const GAP_PX  = 4;
+const N    = 4;
+const SIDE = N * CELL_PX + (N-1) * GAP_PX;   // 4*40+3*4 = 172px
+const DPR  = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width  = SIDE * DPR;
+canvas.height = SIDE * DPR;
+canvas.style.width  = SIDE + 'px';
+canvas.style.height = SIDE + 'px';
+const ctx = canvas.getContext('2d');
+ctx.scale(DPR, DPR);
+
+// Draw 4×4 grid — multi-level grayscale + noise + memory-refresh scan
+function drawGrid(ctx2, t, cellPx, gapPx, videoLerp) {
+  const n = 4;
+  const total = n * cellPx + (n-1) * gapPx;
+  ctx2.fillStyle = '#f8f8f6';
+  ctx2.fillRect(0, 0, total, total);
+
+  for (let i = 0; i < 16; i++) {
+    const col = i % n, row = Math.floor(i / n);
+    const x = col * (cellPx + gapPx);
+    const y = row * (cellPx + gapPx);
+
+    const yangLevel = (videoLerp !== undefined) ? videoLerp[i] : getCellLerp(i);
+    const b = BREATH[i];
+    // Slow breathing wave for this cell's depth-level shimmer
+    const breathe = Math.sin(b.speed * t + b.phase) * 0.5 + 0.5; // 0–1
+
+    // Yang cells: dark range defined by yangBase (4 tiers: 4, 24, 44, 64) + ±8 breathing
+    const yangV = b.yangBase + breathe * 8;
+    // Yin cells: light range defined by yinBase (4 tiers: 175, 195, 215, 235) + ±8 breathing
+    const yinV  = b.yinBase  + breathe * 8;
+
+    // Blend between yang and yin based on pattern lerp
+    let v = yangV * yangLevel + yinV * (1 - yangLevel);
+
+    // Subtle per-frame capacitor-discharge noise: ±2 value
+    v += (Math.random() - 0.5) * 4;
+    v = Math.max(0, Math.min(255, Math.round(v)));
+
+    ctx2.fillStyle = `rgb(${v},${v},${v})`;
+    ctx2.fillRect(x, y, cellPx, cellPx);
+  }
+
+  // Memory-refresh scan line — slow horizontal highlight sweeping through grid
+  const scanCycle = 4.0; // seconds per sweep
+  const scanPos = ((t % scanCycle) / scanCycle) * (total + 16) - 8;
+  if (scanPos >= -2 && scanPos <= total + 2) {
+    const grad = ctx2.createLinearGradient(0, scanPos - 6, 0, scanPos + 6);
+    grad.addColorStop(0,   'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+    grad.addColorStop(1,   'rgba(255,255,255,0)');
+    ctx2.fillStyle = grad;
+    ctx2.fillRect(0, scanPos - 6, total, 12);
+  }
+}
+
+// Page animation loop
+let prevTime = null;
+function animateGrid(ts) {
+  const t  = ts / 1000;
+  const dt = prevTime !== null ? Math.min(t - prevTime, 0.08) : 0;
+  prevTime = t;
+  tickPhase(dt);
+  drawGrid(ctx, t, CELL_PX, GAP_PX);
+  requestAnimationFrame(animateGrid);
+}
+requestAnimationFrame(animateGrid);
+document.getElementById('energyLine').textContent = energyLabel(ALL_PATTERNS[curIdx]);
+
+// ── Scale card on small screens ──
+function scaleCard() {
+  const card = document.getElementById('cardFrame');
+  if (!card) return;
+  const avail = window.innerWidth - 32;
+  if (avail < 390) {
+    const s = avail / 390;
+    card.style.transform = `scale(${s})`;
+    card.style.transformOrigin = 'top center';
+    card.style.marginTop  = `${-(844 * (1 - s) / 2)}px`;
+    card.style.marginBottom = `${-(844 * (1 - s) / 2)}px`;
+  } else {
+    card.style.transform = card.style.marginTop = card.style.marginBottom = '';
+  }
+}
+window.addEventListener('resize', scaleCard);
+scaleCard();
+
+
+// ══════════════════════════════════════
+// VIDEO EXPORT  (8s · 1080×1350)
+// ══════════════════════════════════════
+const VW = 1080, VH = 1350;
+const DURATION_MS = 8000;
+
+const exportBtn    = document.getElementById('exportBtn');
+const exportOverlay= document.getElementById('exportOverlay');
+const exportStatus = document.getElementById('exportStatus');
+const exportBar    = document.getElementById('exportBar');
+const exportCancel = document.getElementById('exportCancel');
+
+let recorder = null, rafId = null;
+
+async function startExport() {
+  // Check support
+  if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+    alert('Your browser does not support video export.\nPlease use Chrome or Firefox on desktop.\n\nOn iOS: use Print → Save as PDF instead.');
+    return;
+  }
+
+  // Wait for fonts
+  await document.fonts.ready;
+
+  // Create offscreen render canvas
+  const vc = document.createElement('canvas');
+  vc.width = VW; vc.height = VH;
+  const vctx = vc.getContext('2d');
+
+  // Try supported mime types
+  const mimeType = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+    .find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+  let chunks = [];
+  const stream = vc.captureStream(30);
+  recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'bitotem-invite-2026.webm';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+    hideExportUI();
+  };
+
+  recorder.start(100); // collect data every 100ms
+  exportOverlay.classList.add('active');
+  exportBtn.disabled = true;
+
+  const startTime = performance.now();
+
+  // Independent pattern-cycle state for video (starts from current page state)
+  let vCurIdx  = curIdx, vNxtIdx = nxtIdx;
+  let vPhaseT  = phaseT, vInTrans = inTrans;
+
+  function getVideoLerp(dt) {
+    vPhaseT += dt;
+    if (!vInTrans && vPhaseT >= HOLD_S) { vInTrans=true; vPhaseT=0; }
+    else if (vInTrans && vPhaseT >= TRANS_S) {
+      vCurIdx=vNxtIdx; vNxtIdx=pickRandom(vCurIdx); vInTrans=false; vPhaseT=0;
+    }
+    const prog = vInTrans ? easeInOut(Math.min(1, vPhaseT/TRANS_S)) : 0;
+    return ALL_PATTERNS[vCurIdx].map((v,i) =>
+      v + (ALL_PATTERNS[vNxtIdx][i]-v) * prog
+    );
+  }
+
+  function renderFrame() {
+    const elapsed = performance.now() - startTime;
+    if (elapsed >= DURATION_MS) {
+      recorder.stop();
+      return;
+    }
+
+    const t = elapsed / 1000;
+    const progress = elapsed / DURATION_MS;
+
+    exportStatus.textContent = `Rendering · ${t.toFixed(1)} / 8.0s`;
+    exportBar.style.width = (progress * 100).toFixed(1) + '%';
+
+    drawVideoFrame(vctx, t, getVideoLerp(1/30));
+
+    rafId = requestAnimationFrame(renderFrame);
+  }
+
+  rafId = requestAnimationFrame(renderFrame);
+}
+
+function drawVideoFrame(vctx, t, lerp) {
+  const W = VW, H = VH;
+
+  vctx.fillStyle = '#f7f7f5';
+  vctx.fillRect(0, 0, W, H);
+
+  const fadeIn = Math.min(1, t / 0.5);
+  vctx.globalAlpha = fadeIn;
+
+  // ── Eyebrow ──
+  drawSpaced(vctx, 'OPENING  RECEPTION', W/2, 148, 14);
+
+  // ── BITOTEM ──
+  vctx.font = `400 220px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = '#0d0d0d';
+  vctx.textAlign = 'center';
+  vctx.fillText('BITOTEM', W/2, 384);
+
+  // ── 4×4 Grid with blur ──
+  const cellPx = 108, gapPx = 10;
+  const gridSide = 4 * cellPx + 3 * gapPx;
+  const gx = (W - gridSide) / 2, gy = 432;
+  vctx.save();
+  vctx.filter = 'blur(7px)';
+  vctx.translate(gx, gy);
+  drawGrid(vctx, t, cellPx, gapPx, lerp);
+  vctx.restore();
+  vctx.filter = 'none';
+
+  const bG = gy + gridSide;
+
+  // ── Subtitle ──
+  drawSpaced(vctx, 'A  FINITE-STATE  TOTEMIC  SYSTEM', W/2, bG + 80, 9);
+
+  // ── Artist ──
+  vctx.font = `300 58px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = '#0d0d0d';
+  vctx.textAlign = 'center';
+  vctx.fillText('Bohan Sun', W/2, bG + 152);
+
+  // ── Rule ──
+  vctx.fillStyle = 'rgba(13,13,13,0.18)';
+  vctx.fillRect(W/2 - 56, bG + 192, 112, 1);
+
+  // ── Invitation ──
+  vctx.font = `300 42px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = 'rgba(13,13,13,0.5)';
+  vctx.textAlign = 'center';
+  vctx.fillText('You are warmly invited.', W/2, bG + 252);
+
+  // ── Info ──
+  const iy = bG + 310;
+
+  // Opening
+  drawSpaced(vctx, 'OPENING RECEPTION', W/2 - 160, iy, 6, 0.34);
+  vctx.font = `300 38px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = '#0d0d0d';
+  vctx.textAlign = 'center';
+  vctx.fillText('March 15, 2026  ·  3:00 pm', W/2 - 160, iy + 44);
+
+  // Exhibition dates
+  drawSpaced(vctx, 'EXHIBITION', W/2 + 160, iy, 6, 0.34);
+  vctx.font = `300 38px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = '#0d0d0d';
+  vctx.fillText('March 15 – April 5', W/2 + 160, iy + 44);
+  vctx.font = `200 32px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = 'rgba(13,13,13,0.5)';
+  vctx.fillText('2026', W/2 + 160, iy + 82);
+
+  // Venue + address
+  const vy = iy + 148;
+  drawSpaced(vctx, 'VENUE', W/2, vy, 7, 0.34);
+  vctx.font = `300 40px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = '#0d0d0d';
+  vctx.fillText('Silicon Valley Asian Art Center', W/2, vy + 46);
+  vctx.font = `300 28px 'DM Sans', 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = 'rgba(13,13,13,0.48)';
+  vctx.fillText('150 E Santa Clara St. Suite B, San Jose CA 95113', W/2, vy + 86);
+
+  // ── System tag + URL ──
+  drawSpaced(vctx, 'SYSTEMIC GRID  ·  10,000 STATES', W/2, H - 148, 6, 0.26);
+  drawSpaced(vctx, 'bitotem.com', W/2, H - 96, 6, 0.32);
+
+  // ── Side note ──
+  vctx.save();
+  vctx.translate(W - 48, H / 2);
+  vctx.rotate(Math.PI / 2);
+  vctx.font = `300 22px 'Helvetica Neue', Arial, sans-serif`;
+  vctx.fillStyle = 'rgba(13,13,13,0.2)';
+  vctx.textAlign = 'center';
+  vctx.fillText('Silicon Valley · 2026 · Opening', 0, 0);
+  vctx.restore();
+
+  vctx.globalAlpha = 1;
+}
+
+// Helper: draw text with explicit letter-spacing
+function drawSpaced(ctx2, text, x, y, spacing, alpha) {
+  ctx2.save();
+  ctx2.font = `300 ${26}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
+  ctx2.fillStyle = alpha !== undefined
+    ? `rgba(13,13,13,${alpha})`
+    : 'rgba(13,13,13,0.48)';
+  ctx2.textAlign = 'center';
+
+  const chars = text.split('');
+  const totalW = chars.reduce((w, ch) => {
+    return w + ctx2.measureText(ch).width + spacing;
+  }, -spacing);
+  let cx = x - totalW / 2;
+  ctx2.textAlign = 'left';
+  chars.forEach(ch => {
+    ctx2.fillText(ch, cx, y);
+    cx += ctx2.measureText(ch).width + spacing;
+  });
+  ctx2.restore();
+}
+
+function hideExportUI() {
+  exportOverlay.classList.remove('active');
+  exportBtn.disabled = false;
+  exportStatus.textContent = 'Rendering · 0 / 8s';
+  exportBar.style.width = '0%';
+  recorder = null; rafId = null;
+}
+
+exportBtn.addEventListener('click', startExport);
+exportCancel.addEventListener('click', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  hideExportUI();
+});
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

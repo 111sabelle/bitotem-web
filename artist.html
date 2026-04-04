@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — Bohan Sun</title>
+  <meta name="description" content="Bohan Sun — computational artist working between Beijing, Los Angeles, and Silicon Valley." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <style>
+    /* ── Portrait ── */
+    .artist-portrait-wrap {
+      margin-bottom: 48px;
+    }
+    .artist-portrait {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1;
+      overflow: hidden;
+      display: block;
+      background: rgba(255,255,255,0.04);
+    }
+    .artist-portrait img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      filter: grayscale(20%);
+      transition: filter 0.4s;
+    }
+    .artist-portrait:hover img { filter: grayscale(0%); }
+
+    /* ── Tags ── */
+    .artist-tags {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 28px 0 0;
+    }
+    .artist-tag {
+      font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 0.5px solid rgba(255,255,255,0.13);
+      padding: 5px 12px;
+      color: rgba(255,255,255,0.39);
+    }
+
+    /* ── Social links ── */
+    .artist-socials {
+      display: flex; flex-wrap: wrap; gap: 20px;
+      margin-top: 24px; font-size: 11px;
+    }
+    .artist-social {
+      color: rgba(255,255,255,0.39);
+      border-bottom: 0.5px solid rgba(255,255,255,0.13);
+      letter-spacing: 0.06em;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .artist-social:hover {
+      color: rgba(255,255,255,0.91);
+      border-bottom-color: rgba(255,255,255,0.52);
+    }
+
+    /* ── CV ── */
+    .cv-block { margin-top: 12px; }
+    .cv-label {
+      font-size: 10px; letter-spacing: 0.20em;
+      text-transform: uppercase; color: rgba(255,255,255,0.26);
+      margin-bottom: 10px; display: block;
+    }
+    .cv-list {
+      list-style: none; font-size: 12px; line-height: 2.3;
+      color: rgba(255,255,255,0.46);
+    }
+    .cv-list li { display: flex; gap: 10px; }
+    .cv-list li::before { content: '—'; color: rgba(255,255,255,0.13); flex-shrink: 0; }
+
+    /* ── Scrolling photo wall ── */
+    .photo-wall {
+      position: relative;
+      width: 100vw;
+      left: 50%;
+      transform: translateX(-50%);
+      overflow: hidden;
+      margin: 56px 0;
+      height: 180px;
+    }
+    .photo-wall::before,
+    .photo-wall::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; width: 80px;
+      z-index: 2; pointer-events: none;
+    }
+    .photo-wall::before {
+      left: 0;
+      background: linear-gradient(to right, #050505, transparent);
+    }
+    .photo-wall::after {
+      right: 0;
+      background: linear-gradient(to left, #050505, transparent);
+    }
+    .photo-track {
+      display: flex;
+      gap: 3px;
+      width: max-content;
+      animation: photoScroll 130s linear infinite;
+    }
+    .photo-track:hover { animation-play-state: paused; }
+    @keyframes photoScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .photo-item {
+      height: 180px;
+      width: auto;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .photo-item img {
+      height: 100%; width: auto;
+      display: block;
+      object-fit: cover;
+      filter: grayscale(30%) brightness(0.85);
+      transition: filter 0.3s;
+    }
+    .photo-item:hover img {
+      filter: grayscale(0%) brightness(1);
+    }
+
+    @media (max-width: 520px) {
+      .photo-wall { height: 130px; }
+      .photo-item { height: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link active">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="page-main">
+
+  <h1 class="page-title">Bohan Sun</h1>
+
+  <!-- Portrait -->
+  <div class="artist-portrait-wrap">
+    <div class="artist-portrait">
+      <img src="images/artist-portrait.png" alt="Bohan Sun">
+    </div>
+  </div>
+
+  <!-- Bio -->
+  <span class="section-label">Biography</span>
+
+  <p>Bohan Sun is a computational artist working between Beijing, Los Angeles, and Silicon Valley.</p>
+
+  <p>His practice exists at the intersection of silicon-based aesthetics, generative systems, and visual finance — developing symbolic languages that translate market behavior into structured visual form.</p>
+
+  <p>Through Bitotem, Sun investigates how finite structures can absorb infinite complexity, creating a new form of digital ritual that freezes historical uncertainty into permanent symbol.</p>
+
+  <!-- Tags -->
+  <div class="artist-tags">
+    <span class="artist-tag">Silicon-Based Aesthetics</span>
+    <span class="artist-tag">Generative Systems</span>
+    <span class="artist-tag">Visual Finance</span>
+    <span class="artist-tag">Computational Art</span>
+  </div>
+
+  <!-- Social links -->
+  <div class="artist-socials">
+    <a class="artist-social" href="https://bohansun.ai" target="_blank" rel="noopener">bohansun.ai</a>
+    <a class="artist-social" href="https://x.com/sbh_studio" target="_blank" rel="noopener">@sbh_studio</a>
+    <a class="artist-social" href="https://instagram.com/sbhstudio" target="_blank" rel="noopener">@sbhstudio</a>
+  </div>
+
+</main>
+
+<!-- ── Scrolling photo wall (full-width, outside .page-main) ── -->
+<div class="photo-wall" aria-hidden="true">
+  <div class="photo-track" id="photoTrack">
+    <!-- Set A -->
+    <div class="photo-item"><img src="images/artist-photo-01.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-02.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-03.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-04.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-05.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-06.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-07.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-08.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-09.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-10.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-11.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-12.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-13.png" alt="" loading="lazy"></div>
+    <!-- Set B (duplicate for seamless loop) -->
+    <div class="photo-item"><img src="images/artist-photo-01.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-02.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-03.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-04.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-05.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-06.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-07.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-08.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-09.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-10.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-11.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-12.png" alt="" loading="lazy"></div>
+    <div class="photo-item"><img src="images/artist-photo-13.png" alt="" loading="lazy"></div>
+  </div>
+</div>
+
+<!-- ── CV (back inside centered flow) ── -->
+<div style="max-width:680px;margin:0 auto;padding:0 28px 80px;">
+
+  <span class="section-label" style="display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,0.26);margin-bottom:20px;">Selected Record</span>
+
+  <div class="cv-block">
+    <span class="cv-label">Exhibitions & Presentations</span>
+    <ul class="cv-list">
+      <li>Against Infinity · Silicon Valley Asian Art Center · San Jose · 2026</li>
+      <li>Bitotem Algorithmic Framework · 2025</li>
+      <li>SF Museum Exhibition · San Francisco · 2025</li>
+      <li>Silicon Skin · Shanghai · 2024</li>
+      <li>Self-miracle · K11 Art Foundation × Cheng Ran · Seoul · 2024</li>
+      <li>QQL #301 & SBH · Poly Auction Night · Macau · 2024</li>
+      <li>SBTotem — Apple Vision Pro · 2024</li>
+      <li>Hong Kong Int'l Cultural & Creative Expo · Hong Kong · 2024</li>
+      <li>Let's Vision OS · Beijing · 2024</li>
+      <li>有效加速·2140 · Jupiter Museum · Beijing · 2024</li>
+      <li>How to Respond to the Age of Infinite Generation · CAFA · Beijing · 2023</li>
+      <li>Silicon Base No.3 · Shanghai Media Art Museum · 2023</li>
+      <li>Silicon Future Tech Art Festival · Beijing · 2023</li>
+      <li>Bitotem Genesis System — 10,000 Structural Units · 2022</li>
+      <li>Trading Flower · UCCA Labs (with Beeple) · Beijing · 2021</li>
+      <li>GAN Generative Imagery · Pomellato (Italy) · 2020</li>
+      <li>Endless · CAFA Graduation Exhibition · Beijing · 2018</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <div class="cv-block">
+    <span class="cv-label">Collections</span>
+    <ul class="cv-list">
+      <li>Guimet Museum · Paris</li>
+      <li>CAFA Art Museum · Beijing</li>
+    </ul>
+  </div>
+
+  <div class="cv-block" style="margin-top:28px;">
+    <span class="cv-label">Media</span>
+    <ul class="cv-list">
+      <li>Financial Times</li>
+      <li>Bloomberg</li>
+      <li>CGTN</li>
+      <li>Artnet</li>
+    </ul>
+  </div>
+
+  <div class="cv-block" style="margin-top:28px;">
+    <span class="cv-label">Education</span>
+    <ul class="cv-list">
+      <li>Central Academy of Fine Arts · Oil Painting · Beijing</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ── Footer ── -->
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>
+  © 2026 Bohan Sun<br>
+  <span id="footer-count">C — · Si —</span>
+</footer>
+
+<!-- ── INDEX overlay ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+<script>
+  const BASE_C = 847, BASE_Si = 224;
+  const fc = document.getElementById('footer-count');
+  if (fc) {
+    try {
+      fc.textContent = 'C ' + (BASE_C + parseInt(localStorage.getItem('bt_c') || '0', 10))
+                    + ' · Si ' + (BASE_Si + parseInt(localStorage.getItem('bt_si') || '0', 10));
+    } catch (e) {}
+  }
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

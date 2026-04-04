@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/composite", "destination": "/api/composite.js" },
+    { "source": "/api/status",    "destination": "/api/status.js"    },
+    { "source": "/api/views",     "destination": "/api/views.js"     },
+    { "source": "/:id([0-9]{4})", "destination": "/totem.html?id=:id" }
+  ]
+}

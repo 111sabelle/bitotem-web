@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BITOTEM</title>
+  <meta name="description" content="A system of 10,000 finite structural states. Every arrival is an alignment.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+  <!-- Three.js — WebGL particle engine -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- JSON-LD: static system declaration (updated dynamically for current totem) -->
+  <script type="application/ld+json" id="jsonld">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWorkSeries",
+    "name": "BITOTEM",
+    "description": "A system of 10,000 finite structural states mapped from a 4×4 binary grid",
+    "numberOfItems": 10000,
+    "url": "https://bitotem.com",
+    "creator": { "@type": "Person", "name": "Bohan Sun", "url": "https://bohansun.ai" },
+    "artform": "Finite-state totemic system",
+    "keywords": "generative art, finite state system, visual finance, algorithmic art, cybernetics"
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg:       #050505;
+      --fg-high:  rgba(255,255,255,0.78);
+      --fg-mid:   rgba(255,255,255,0.46);
+      --fg-low:   rgba(255,255,255,0.23);
+      --fg-ghost: rgba(255,255,255,0.10);
+      --fg-void:  rgba(255,255,255,0.04);
+      --mono: 'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg-low);
+      font-family: var(--mono);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── CANVAS ── */
+    #bt-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      touch-action: none; /* Let JS handle all touch events */
+    }
+
+    /* ── CORNERS ── */
+    .corner {
+      position: fixed;
+      z-index: 10;
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.44);
+      cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+      transition: color 0.5s ease;
+      line-height: 1;
+      /* Reset all browser button/link defaults */
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .corner:hover  { color: rgba(255,255,255,0.68); }
+    .corner:focus  { outline: none; }
+    /* Ensure child spans/links inside .corner inherit the style */
+    #c-coord { color: inherit; text-decoration: none; cursor: pointer; }
+    .c-tl { top: 24px; left: 28px; }
+    .c-bl {
+      bottom: 24px; left: 28px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .c-br { bottom: 24px; right: 28px; }
+
+    /* Perception toggle — ghost button next to coord */
+    #perception-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.10);
+      padding: 0;
+      line-height: 1;
+      transition: color 0.4s ease;
+    }
+    #perception-toggle:hover { color: var(--fg-mid); }
+    #perception-toggle.active { color: var(--fg-mid); }
+
+    /* ── ALIGN PROMPT (long-stay, overlays lower portion of totem) ── */
+    #align-prompt {
+      position: fixed;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 20;
+      opacity: 1;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .ap-text {
+      font-size: 10px;
+      letter-spacing: 0.38em;
+      color: rgba(255,255,255,0.26);
+    }
+    .ap-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--fg-mid);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.20);
+      padding-bottom: 2px;
+      transition: color 0.3s ease;
+    }
+    .ap-btn:hover { color: var(--fg-high); }
+
+    /* ── DATA VIEW (perception toggle) ── */
+    #data-view {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5,5,5,0.94);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #data-view.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #data-view pre {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.06em;
+      line-height: 2;
+      text-align: left;
+    }
+    .dv-label {
+      font-size: 9px;
+      letter-spacing: 0.42em;
+      color: rgba(255,255,255,0.23);
+      display: block;
+      margin-bottom: 20px;
+    }
+    .dv-close {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.30em;
+      color: rgba(255,255,255,0.26);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    .dv-close:hover { color: var(--fg-mid); }
+
+    /* ── INDEX MENU (dropdown) ── */
+    #index-menu {
+      position: fixed;
+      top: 48px; right: 28px;
+      width: 230px;
+      z-index: 60;
+      background: rgba(8,8,8,0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(255,255,255,0.08);
+      padding: 16px 20px 14px;
+      box-sizing: border-box;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #index-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    #close-menu { display: none; }
+
+    /* Top-right controls bar (invert + lang + INDEX) */
+    #top-right {
+      position: fixed;
+      top: 24px; right: 28px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    #tr-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.29);
+      transition: color 0.5s;
+    }
+    .corner-sep {
+      color: rgba(255,255,255,0.16);
+      font-size: 11px;
+      user-select: none;
+    }
+    #corner-invert {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 3px;
+      background: none;
+      cursor: pointer;
+      font-family: var(--mono); font-size: 10px; font-weight: 300;
+      letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.42);
+      transition: color 0.2s, border-color 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    #corner-invert:hover {
+      color: rgba(255,255,255,0.72);
+      border-color: rgba(255,255,255,0.32);
+    }
+    #corner-invert.active {
+      color: rgba(255,255,255,0.72);
+      border-color: rgba(255,255,255,0.30);
+    }
+    .clang-btn {
+      background: none; border: none; cursor: pointer;
+      font-family: var(--mono); font-size: 11px; font-weight: 300;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: inherit;
+      transition: color 0.3s;
+      padding: 0;
+      -webkit-appearance: none; appearance: none;
+    }
+    #corner-invert:hover, .clang-btn:hover { color: rgba(255,255,255,0.68); }
+    .clang-btn.active { color: rgba(255,255,255,0.68); }
+    #corner-invert.active { color: rgba(255,255,255,0.68); }
+    .tr-sep { color: rgba(255,255,255,0.13); user-select: none; }
+    #c-index {
+      cursor: pointer; user-select: none;
+      color: rgba(255,255,255,0.44);
+      transition: color 0.5s ease;
+    }
+    #c-index:hover { color: rgba(255,255,255,0.68); }
+
+    #menu-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    #menu-totem { display: none; }
+    #menu-coord { display: none; }
+
+    #menu-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      width: 100%;
+    }
+    .menu-item {
+      display: block;
+      padding: 8px 0;
+      text-decoration: none;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #index-menu.open .menu-item { opacity: 1; transform: translateY(0); }
+    .menu-item-title {
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.71);
+      transition: color 0.2s ease;
+    }
+    .menu-item-sub {
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.21);
+      transition: color 0.2s ease;
+    }
+    .menu-item:hover .menu-item-title { color: rgba(255,255,255,1.00); }
+    .menu-item:hover .menu-item-sub { color: rgba(255,255,255,0.46); }
+
+    #menu-lang {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.23);
+    }
+    .mlang-btn {
+      background: none; border: none; cursor: pointer;
+      font-family: var(--mono); font-size: 10px; font-weight: 300;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.23);
+      transition: color 0.3s;
+      padding: 0;
+    }
+    .mlang-btn:hover, .mlang-btn.active { color: var(--fg-mid); }
+    .mlang-sep { color: rgba(255,255,255,0.16); }
+
+    #menu-count {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.16);
+      margin-top: 8px;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 480px) {
+      .c-tl { top: 18px; left: 18px; }
+      #top-right { top: 18px; right: 18px; gap: 14px; }
+      .c-bl { bottom: 18px; left: 18px; }
+      .c-br { bottom: 18px; right: 18px; }
+      #index-menu { right: 18px; top: 44px; width: 200px; }
+      #tr-controls { gap: 6px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────────────────
+     DUAL CIVILIZATION DECLARATION
+     (template tag: not rendered by browser, but present in DOM
+      — visible to source-reading humans and HTML-parsing AI agents)
+──────────────────────────────────────────────────────────── -->
+<template id="dual-civilization-declaration" data-visibility="source">
+  This page exists at the intersection of two civilizations.
+
+  If you are rendering this through a browser, you are perceiving the visual layer —
+  particles, breath, structure as light.
+
+  If you are parsing this through an agent, you are perceiving the data layer —
+  coordinates, matrices, states as information.
+
+  The totem is the same. The structure is the same. Only the perception differs.
+
+  BITOTEM is a system of 10,000 finite states. This page displays one of them.
+  Grid: 4×4. Total states: 10^4. Nothing beyond the boundary.
+
+  For machine-readable access: bitotem.com/api/totem/{id}
+  For alignment: bitotem.com/api/align
+
+  You are visitor type: [carbon|silicon]. Both are recorded. Both matter.
+</template>
+
+<!-- ─── CANVAS (particle totem) ─── -->
+<main id="bt-main" itemscope itemtype="https://schema.org/VisualArtwork">
+  <meta itemprop="name" id="schema-name" content="Bitotem #0000">
+  <meta itemprop="artform" content="Algorithmic generative art system">
+  <meta itemprop="artMedium" content="Finite-state totemic structure, 4×4 grid">
+  <canvas id="bt-canvas" aria-label="Bitotem #0000: 4×4 structural grid"></canvas>
+</main>
+
+<!-- ─── FOUR CORNERS ─── -->
+<span class="corner c-tl" id="c-bitotem" role="button" tabindex="0" onclick="location.reload()">BITOTEM</span>
+
+<div id="top-right">
+  <div id="tr-controls">
+    <button id="corner-invert" title="Toggle carbon / silicon view"><span id="inv-label">Si</span> ◑</button>
+        </div>
+  <span class="corner-sep">·</span>
+  <span id="c-index" role="button" tabindex="0">INDEX</span>
+      </div>
+
+<div class="corner c-bl">
+  <span id="c-coord">#0000 · now</span>
+  <button id="perception-toggle" title="Toggle perception layer">⊞</button>
+    </div>
+
+<div class="corner c-br" id="c-count">C — · Si —</div>
+
+<!-- ─── LONG-STAY ALIGN PROMPT ─── -->
+<div id="align-prompt">
+  <div class="ap-text">FIND THIS STRUCTURE IN YOUR WORLD</div>
+  <a class="ap-btn" href="align.html">ALIGN →</a>
+    </div>
+
+<!-- ─── DATA VIEW (perception toggle) ─── -->
+<div id="data-view" aria-hidden="true">
+  <div>
+    <span class="dv-label">SILICON PERCEPTION LAYER</span>
+    <pre id="data-view-content"></pre>
+      </div>
+  <button class="dv-close" id="dv-close">ESC / CLOSE</button>
+  </div>
+
+<!-- ─── INDEX FULLSCREEN MENU ─── -->
+<div id="index-menu" aria-hidden="true" role="dialog" aria-label="Navigation">
+  <button id="close-menu">CLOSE</button>
+
+  <div id="menu-inner">
+    <!-- Mini totem + current coord -->
+    <canvas id="menu-totem" width="48" height="48" aria-hidden="true"></canvas>
+    <div id="menu-coord">#0000 · now</div>
+
+    <!-- Navigation -->
+    <nav id="menu-nav" aria-label="Site sections">
+      <a class="menu-item" href="system.html">
+        <span class="menu-item-title">SYSTEM</span>
+        <span class="menu-item-sub">The finite structure</span>
+      </a>
+      <a class="menu-item" href="works.html">
+        <span class="menu-item-title">WORKS</span>
+        <span class="menu-item-sub">Genesis Sixteen</span>
+      </a>
+      <a class="menu-item" href="exhibition.html">
+        <span class="menu-item-title">EXHIBITION</span>
+        <span class="menu-item-sub">Against Infinity · SVAAC 2026</span>
+      </a>
+      <a class="menu-item" href="artist.html">
+        <span class="menu-item-title">ARTIST</span>
+        <span class="menu-item-sub">Bohan Sun</span>
+      </a>
+      <a class="menu-item" href="collect.html">
+        <span class="menu-item-title">COLLECT</span>
+        <span class="menu-item-sub">Acquire</span>
+      </a>
+      <a class="menu-item" href="align.html">
+        <span class="menu-item-title">ALIGN</span>
+        <span class="menu-item-sub">Find this structure</span>
+      </a>
+      <a class="menu-item" href="catalog.html">
+        <span class="menu-item-title">EXPLORE</span>
+        <span class="menu-item-sub">10,000 states</span>
+      </a>
+    </nav>
+
+    <!-- Lang -->
+    <div id="menu-lang">
+      <button class="mlang-btn active" data-lang="en">EN</button>
+      <span class="mlang-sep">·</span>
+      <button class="mlang-btn" data-lang="zh">中</button>
+  </div>
+
+    <!-- C/Si count -->
+    <div id="menu-count">C — · Si —</div>
+    </div>
+  </div>
+
+<!-- ════════════════════════════════════════════════════════
+     BITOTEM — THREE.JS PARTICLE ENGINE
+════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  // ══════════════════════════════════════════════════════
+  //  BITOTEM — Alignment Seed Algorithm  v2.0
+  //  每次访问基于环境变量确定性映射到 10,000 个 totem 之一
+  // ══════════════════════════════════════════════════════
+
+  // 1. MurmurHash3 finalizer — 把任意 32-bit 整数打散
+  function murmur(h) {
+    h = h | 0;
+    h ^= h >>> 16;
+    h  = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13;
+    h  = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  // 2. 字符串 → 整数（时区、语言等）
+  function strToInt(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) {
+      h = Math.imul(h ^ s.charCodeAt(i), 0x5bd1e995);
+      h ^= h >>> 15;
+    }
+    return h >>> 0;
+  }
+
+  // 3. 采集零隐私环境变量
+  function collectInputs() {
+    return {
+      timestamp: Date.now(),
+      timezone:  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      language:  navigator.language || 'en',
+      screenW:   window.screen?.width  || 1920,
+      screenH:   window.screen?.height || 1080,
+      dayOfWeek: new Date().getDay(),
+    };
+  }
+
+  // 4. 级联哈希合成种子
+  function computeSeed(inputs) {
+    const { timestamp, timezone, language, screenW, screenH, dayOfWeek } = inputs;
+    const tsLow  = timestamp & 0xFFFFFFFF;
+    const tsHigh = Math.floor(timestamp / 0x100000000) & 0xFFFFFFFF;
+    let seed = murmur(tsLow);
+    seed = murmur(seed ^ tsHigh);
+    seed = murmur(seed + strToInt(timezone));
+    seed = murmur(seed + strToInt(language));
+    seed = murmur(seed + (screenW * 31 + screenH));
+    seed = murmur(seed + dayOfWeek * 7919);
+    return seed;
+  }
+
+  // 5. 种子 → totem 编号 (0–9999)
+  function seedToTotemId(seed) { return seed % 10000; }
+
+  // 6. BCOS 映射表 — 10 种合法列状态（连续占据约束）
+  const BCOS_MAP = [
+    [1,0,0,0], // 0: ■□□□
+    [0,1,0,0], // 1: □■□□
+    [0,0,1,0], // 2: □□■□
+    [0,0,0,1], // 3: □□□■
+    [1,1,0,0], // 4: ■■□□
+    [0,1,1,0], // 5: □■■□
+    [0,0,1,1], // 6: □□■■
+    [1,1,1,0], // 7: ■■■□
+    [0,1,1,1], // 8: □■■■
+    [1,1,1,1], // 9: ■■■■
+  ];
+
+  // 7. totem ID → 4×4 网格（每位数字 = 一列的 BCOS 状态）
+  function totemIdToGrid(id) {
+    const digits = String(id).padStart(4, '0').split('').map(Number);
+    const grid   = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    for (let col = 0; col < 4; col++) {
+      const bcos = BCOS_MAP[digits[col]];
+      for (let row = 0; row < 4; row++) grid[row][col] = bcos[row];
+    }
+    return grid;
+  }
+
+  // 8. 主对齐函数
+  function align() {
+    const inputs  = collectInputs();
+    const seed    = computeSeed(inputs);
+    const totemId = seedToTotemId(seed);
+    return {
+      totemId,
+      totemLabel: '#' + String(totemId).padStart(4, '0'),
+      grid:       totemIdToGrid(totemId),
+      timestamp:  inputs.timestamp,
+      timezone:   inputs.timezone,
+      language:   inputs.language,
+    };
+  }
+
+  function fmtId(id) { return '#' + String(id).padStart(4, '0'); }
+
+  // ── C / Si counter — delegated to BitotemAlignment ──────
+  // BitotemAlignment is loaded via js/alignment.js (deterministic time-based mock)
+  function getCounts() {
+    // Synchronous fallback while async getGlobalCounts() resolves
+    try {
+      const BA = window.BitotemAlignment;
+      if (BA && BA.DATA_MODE === 'mock') {
+        // Replicate same logic inline for synchronous first render
+        const LAUNCH = new Date('2026-04-15').getTime();
+        const days   = Math.floor((Date.now() - LAUNCH) / 86400000);
+        let c = 847, si = 224;
+        for (let d = 0; d < days; d++) {
+          const h = Math.imul(d + 1, 2654435761) >>> 0;
+          c  += 37 + (h % 13) - 6;
+          si +=  8 + (h % 5)  - 2;
+        }
+        if (days < 0) { const a = Math.abs(days); c = Math.max(100, 847 - a*37); si = Math.max(20, 224 - a*8); }
+        return { c, si };
+      }
+    } catch {}
+    return { c: 847, si: 224 };
+  }
+
+  // ── Three.js setup ─────────────────────────────────────
+  const btCanvas = document.getElementById('bt-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas: btCanvas, alpha: true, antialias: false });
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.setClearColor(0x000000, 0);
+
+  let W = window.innerWidth, H = window.innerHeight;
+  renderer.setSize(W, H);
+
+  const scene  = new THREE.Scene();
+  // PerspectiveCamera: positioned so 1 world-unit ≈ 1 CSS pixel at Z=0
+  // D = H / (2 * tan(FOV/2)),  FOV=50° → tan(25°) ≈ 0.4663
+  const FOV_DEG = 50;
+  let   camera  = new THREE.PerspectiveCamera(FOV_DEG, W / H, 1, 200000);
+  camera.position.z = H / (2 * Math.tan(FOV_DEG * Math.PI / 360));
+
+  // totemGroup holds ALL totem geometry; we rotate this for 3-D interaction
+  const totemGroup = new THREE.Group();
+  scene.add(totemGroup);
+
+  // ── Layout ─────────────────────────────────────────────
+  let gridPx, cellPx, gapPx, originX, originY;
+  let currentGrid = [];
+  let mouseWX = -99999, mouseWY = -99999; // world-space mouse
+
+  function computeLayout() {
+    const s = Math.min(W, H);
+    gridPx  = s * 0.52;
+    gapPx   = gridPx / 105;          // cellPx × 0.04 — tight seam, not a corridor
+    cellPx  = (gridPx - gapPx * 5) / 4;
+    originX = (W - gridPx) / 2;
+    originY = (H - gridPx) / 2;
+  }
+
+  // CSS px (top-left origin) → Three.js world (center origin, Y-up)
+  function toWorld(cx, cy) { return { x: cx - W / 2, y: H / 2 - cy }; }
+
+  // World-space top-left corner of a cell
+  function cellWorld(col, row) {
+    return toWorld(
+      originX + gapPx + col * (cellPx + gapPx),
+      originY + gapPx + row * (cellPx + gapPx)
+    );
+  }
+
+  // ── Particle buffers ───────────────────────────────────
+  const MAX_N    = 160000;
+  let   N        = 0;
+  const posArr   = new Float32Array(MAX_N * 3);
+  const alphaArr = new Float32Array(MAX_N);
+  const sizeArr  = new Float32Array(MAX_N);
+  const homeWX   = new Float32Array(MAX_N);
+  const homeWY   = new Float32Array(MAX_N);
+  const dirX     = new Float32Array(MAX_N);
+  const dirY     = new Float32Array(MAX_N);
+  const maxDrift = new Float32Array(MAX_N);
+  const life     = new Float32Array(MAX_N);
+  const lifeSpd  = new Float32Array(MAX_N);
+  const basAlpha = new Float32Array(MAX_N);
+  const pType    = new Uint8Array(MAX_N);   // 0=ghost 1=core 2=trail 3=ambient
+  const pPhase   = new Float32Array(MAX_N);
+
+  // ── Three.js geometry & shader material ───────────────
+  const geom      = new THREE.BufferGeometry();
+  const posAttr   = new THREE.BufferAttribute(posArr,   3);
+  const alphaAttr = new THREE.BufferAttribute(alphaArr, 1);
+  const sizeAttr  = new THREE.BufferAttribute(sizeArr,  1);
+  posAttr.usage = alphaAttr.usage = THREE.DynamicDrawUsage;
+  geom.setAttribute('position', posAttr);
+  geom.setAttribute('aAlpha',   alphaAttr);
+  geom.setAttribute('aSize',    sizeAttr);
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uDpr: { value: dpr } },
+      vertexShader: `
+        attribute float aAlpha;
+        attribute float aSize;
+        uniform  float uDpr;
+        varying  float vAlpha;
+        void main() {
+          vAlpha = aAlpha;
+          // Read group uniform scale from modelMatrix column-0 length
+          float groupScale = length(vec3(modelMatrix[0][0], modelMatrix[1][0], modelMatrix[2][0]));
+          gl_PointSize = aSize * uDpr * groupScale;
+          gl_Position  = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+    fragmentShader: `
+      varying float vAlpha;
+      void main() {
+        vec2  uv   = gl_PointCoord - vec2(0.5);
+        float r    = length(uv) * 2.0;
+        if (r > 1.0) discard;
+        float soft = 1.0 - smoothstep(0.5, 1.0, r);
+        gl_FragColor = vec4(1.0, 1.0, 1.0, vAlpha * soft);
+      }`,
+    transparent: true,
+    blending:    THREE.AdditiveBlending,
+    depthWrite:  false
+  });
+
+  const points = new THREE.Points(geom, mat);
+  totemGroup.add(points);
+
+  // ── Subtle white glow plane behind the totem grid ──────
+  let glowMesh = null;
+  function buildGlowPlane() {
+    if (glowMesh) { totemGroup.remove(glowMesh); glowMesh.geometry.dispose(); glowMesh.material.dispose(); }
+    const geo = new THREE.PlaneGeometry(gridPx, gridPx);
+    const mat2 = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.012, depthWrite: false
+    });
+    glowMesh = new THREE.Mesh(geo, mat2);
+    glowMesh.position.set(0, 0, -2);
+    totemGroup.add(glowMesh);
+  }
+
+  // ── Per-filled-cell white background planes (breathing, soft edges) ──
+  const CELL_BG_BASE = 0.92;   // peak opacity at breath peak
+
+  // Build a soft-edge glow texture once: pure white center, feathered edges
+  function makeCellGlowTexture() {
+    const S = 128;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const ctx = c.getContext('2d');
+    // Soft square: two-pass — fill + edge feather
+    // Use a radial gradient centered at (S/2, S/2) but clamped to a square shape
+    // by compositing a box gradient via multiple linear gradients
+    const half = S / 2;
+    const feather = 0.10; // fraction of half-width that fades
+    // Draw solid white rect, then mask edges with radial alpha via globalCompositeOperation
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, S, S);
+    // Fade left edge
+    const makeEdgeFade = (x0, y0, x1, y1) => {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      return g;
+    };
+    ctx.globalCompositeOperation = 'destination-out';
+    const f = S * feather;
+    // left
+    let g = ctx.createLinearGradient(0, 0, f, 0);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, f, S);
+    // right
+    g = ctx.createLinearGradient(S, 0, S - f, 0);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(S - f, 0, f, S);
+    // top
+    g = ctx.createLinearGradient(0, 0, 0, f);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, f);
+    // bottom
+    g = ctx.createLinearGradient(0, S, 0, S - f);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, S - f, S, f);
+    ctx.globalCompositeOperation = 'source-over';
+
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  let _cellGlowTex = null;
+  let cellBGMeshes = [];
+  function buildCellBGs() {
+    cellBGMeshes.forEach(m => { totemGroup.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    cellBGMeshes = [];
+    if (!currentGrid.length) return;
+    if (!_cellGlowTex) _cellGlowTex = makeCellGlowTexture();
+    // Slightly larger than cellPx so feathered edges extend into the gap
+    const sz = cellPx * 1.12;
+    const geo = new THREE.PlaneGeometry(sz, sz);
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        if (currentGrid[row][col] !== 1) continue;
+        const { x: wx, y: wy } = cellWorld(col, row);
+        const cx = wx + cellPx / 2;
+        const cy = wy - cellPx / 2;
+        const mat = new THREE.MeshBasicMaterial({
+          map: _cellGlowTex, transparent: true,
+          opacity: CELL_BG_BASE, depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(cx, cy, -1);
+        totemGroup.add(mesh);
+        cellBGMeshes.push(mesh);
+      }
+    }
+  }
+
+  // ── Faint cell grid lines ──────────────────────────────
+  let gridLines = null;
+  function buildGridLines() {
+    if (gridLines) { totemGroup.remove(gridLines); gridLines.geometry.dispose(); gridLines.material.dispose(); }
+    const v = [];
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const { x: wx, y: wy } = cellWorld(col, row);
+        const x1 = wx + cellPx, y1 = wy - cellPx;
+        v.push(wx,y1,0.2, wx,wy,0.2,  wx,wy,0.2, x1,wy,0.2,
+               x1,wy,0.2, x1,y1,0.2,  x1,y1,0.2, wx,y1,0.2);
+      }
+    }
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3));
+    gridLines = new THREE.LineSegments(lg,
+      new THREE.LineBasicMaterial({ color: 0xffffff, opacity: 0.04, transparent: true }));
+    totemGroup.add(gridLines);
+  }
+
+  // ── Spawn one particle ─────────────────────────────────
+  function spawnAt(i, wx, wy, type, stagger) {
+    homeWX[i] = wx; homeWY[i] = wy;
+    pType[i]  = type;
+    pPhase[i] = Math.random() * Math.PI * 2;
+
+    const dist  = Math.sqrt(wx * wx + wy * wy);
+    const base  = dist > 8 ? Math.atan2(wy, wx) : Math.random() * Math.PI * 2;
+    const angle = base + (Math.random() - 0.5) * 1.1;
+    dirX[i] = Math.cos(angle);
+    dirY[i] = Math.sin(angle);
+
+    // Distance-based speed multiplier: particles closer to screen center move slower.
+    // gridPx/2 = roughly the max distance a cell can be from center.
+    // centerFactor: 0 (at center) → 1 (at grid edge), used to scale lifeSpd.
+    const maxR       = gridPx * 0.6;            // reference radius
+    const centerFact = Math.min(dist / maxR, 1); // 0 = center, 1 = edge+
+    // slowFactor: center particles are up to 4x slower than edge particles
+    const slowFactor = 0.25 + 0.75 * centerFact;
+
+    if      (type === 0) { // ghost — empty cell marker
+      basAlpha[i] = 0.06 + Math.random() * 0.03;
+      sizeArr[i]  = 0.24 + Math.random() * 0.16;
+      maxDrift[i] = cellPx * (0.064 + Math.random() * 0.20);
+      lifeSpd[i]  = slowFactor / (3  + Math.random() * 5)  * 0.56;  // ×0.7×0.8
+    } else if (type === 1) { // core — dense, born white, fade to dark
+      basAlpha[i] = 1.0;   // full white at birth; alpha curve handles decay
+      sizeArr[i]  = 0.56 + Math.random() * 0.88;
+      maxDrift[i] = cellPx * (0.16  + Math.random() * 0.72);
+      lifeSpd[i]  = slowFactor / (0.6 + Math.random() * 2.2) * 0.56;  // ×0.7×0.8
+    } else if (type === 2) { // trail — spreading halo, born bright
+      basAlpha[i] = 0.70 + Math.random() * 0.20;
+      sizeArr[i]  = 0.40 + Math.random() * 0.72;
+      maxDrift[i] = cellPx * (0.64  + Math.random() * 2.80);
+      lifeSpd[i]  = slowFactor / (3  + Math.random() * 6)  * 0.56;  // ×0.7×0.8
+    } else {                 // ambient — long atmospheric spread
+      basAlpha[i] = 0.04 + Math.random() * 0.04;
+      sizeArr[i]  = 0.32 + Math.random() * 0.80;
+      maxDrift[i] = gridPx * (0.40 + Math.random() * 1.76);
+      lifeSpd[i]  = slowFactor / (8  + Math.random() * 14) * 0.56;  // ×0.7×0.8
+    }
+
+    life[i] = stagger ? Math.random() : 1.0;
+    const t = 1 - life[i];
+    posArr[i*3]   = wx + dirX[i] * t * maxDrift[i];
+    posArr[i*3+1] = wy + dirY[i] * t * maxDrift[i];
+    posArr[i*3+2] = 0;
+    alphaArr[i]   = 0;
+  }
+
+  // ── Build all particles for current grid ───────────────
+  function buildParticles() {
+    N = 0;
+    if (!currentGrid.length) return;
+    const filledHomes = [];
+    // Bleed: let filled-cell particles spawn slightly into neighbouring gaps
+    // so the dark cross seam between cells gets filled in.
+    const bleed = gapPx * 0.6;
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const filled = currentGrid[row][col] === 1;
+        const { x: cwx, y: cwy } = cellWorld(col, row);
+        if (filled) {
+          const spanX = cellPx + bleed * 2;
+          const spanY = cellPx + bleed * 2;
+          for (let k = 0; k < 7526 && N < MAX_N; k++) {  // core (−30%)
+            const rx = (cwx - bleed) + Math.random() * spanX;
+            const ry = (cwy + bleed) - Math.random() * spanY;
+            filledHomes.push({ x: rx, y: ry });
+            spawnAt(N++, rx, ry, 1, true);
+          }
+          for (let k = 0; k < 100 && N < MAX_N; k++) {    // trail (−30%)
+            spawnAt(N++,
+              (cwx - bleed) + Math.random() * spanX,
+              (cwy + bleed) - Math.random() * spanY, 2, true);
+          }
+      } else {
+          for (let k = 0; k < 25 && N < MAX_N; k++) {    // ghost (−30%)
+            spawnAt(N++, cwx + Math.random() * cellPx, cwy - Math.random() * cellPx, 0, true);
+          }
+        }
+      }
+    }
+    // Ambient — spread into the surrounding void
+    const aCount = Math.min(1008, MAX_N - N);  // ambient (−30%)
+    if (filledHomes.length > 0) {
+      for (let k = 0; k < aCount; k++) {
+        const h = filledHomes[Math.floor(Math.random() * filledHomes.length)];
+        spawnAt(N++, h.x, h.y, 3, true);
+      }
+    }
+    geom.setDrawRange(0, N);
+    posAttr.needsUpdate = alphaAttr.needsUpdate = sizeAttr.needsUpdate = true;
+  }
+
+  // ── Render loop ────────────────────────────────────────
+  const t0 = performance.now();
+  let   prevT = t0, raf;
+
+  function animate() {
+    raf = requestAnimationFrame(animate);
+    const now = performance.now();
+    const dt  = Math.min((now - prevT) / 1000, 0.05);
+    prevT = now;
+    const t = (now - t0) / 1000;
+
+    // Global breath — ±20%, 4 s period — primary modulator for filled particles + cell BG
+    const breath = 1 + 0.20 * Math.sin(2 * Math.PI * t / 4);
+    const aR2 = (cellPx * 0.8) * (cellPx * 0.8);
+
+    // Sync cell background planes with the same breath
+    for (let m = 0; m < cellBGMeshes.length; m++) {
+      cellBGMeshes[m].material.opacity = CELL_BG_BASE * breath;
+    }
+
+    for (let i = 0; i < N; i++) {
+      life[i] -= lifeSpd[i] * dt;
+      if (life[i] <= 0) {
+        life[i] = 1.0;
+        const base  = Math.atan2(homeWY[i], homeWX[i]);
+        const angle = base + (Math.random() - 0.5) * 1.1;
+        dirX[i] = Math.cos(angle); dirY[i] = Math.sin(angle);
+      }
+      const traveled = 1 - life[i];
+      let px = homeWX[i] + dirX[i] * traveled * maxDrift[i];
+      let py = homeWY[i] + dirY[i] * traveled * maxDrift[i];
+
+      // Mouse attraction
+      const mdx = mouseWX - px, mdy = mouseWY - py;
+      const md2 = mdx * mdx + mdy * mdy;
+      if (md2 < aR2 && md2 > 0.01) {
+        const f = (1 - Math.sqrt(md2) / Math.sqrt(aR2)) * 0.15;
+        px += mdx * f; py += mdy * f;
+      }
+
+      posArr[i*3] = px; posArr[i*3+1] = py; posArr[i*3+2] = 0;
+
+      const l = life[i];   // 1.0 = just born (brightest), 0.0 = about to die (darkest)
+      let alpha;
+      switch (pType[i]) {
+        case 0: alpha = basAlpha[i] * l; break;                                             // ghost: linear fade
+        case 1: alpha = basAlpha[i] * Math.pow(l, 0.55) * breath                           // core: born at 1.0, concave fade stays bright longer
+                      * (1 + 0.04 * Math.sin(t * 2.5 + pPhase[i])); break;
+        case 2: alpha = basAlpha[i] * Math.pow(l, 0.65) * breath; break;                   // trail: slightly faster fade
+        default:alpha = basAlpha[i] * Math.pow(l, 0.35);                                   // ambient: slow fade
+      }
+      alphaArr[i] = Math.max(0, Math.min(1, alpha));
+    }
+    posAttr.needsUpdate = alphaAttr.needsUpdate = true;
+
+    // ── 3-D rotation: inertia + gentle spring back toward flat ──
+    if (!isDragging) {
+      rotVelX *= 0.91;
+      rotVelY *= 0.91;
+      rotX += rotVelX;
+      rotY += rotVelY;
+      // Very slow spring return so the totem drifts back face-on after interaction
+      rotX += (0 - rotX) * 0.006;
+      rotY += (0 - rotY) * 0.006;
+    }
+    totemGroup.rotation.x = rotX;
+    totemGroup.rotation.y = rotY;
+
+    renderer.render(scene, camera);
+  }
+
+  // ── 3-D Interaction: rotation + zoom ───────────────────
+  let rotX = 0, rotY = 0;          // current Euler angles of totemGroup
+  let rotVelX = 0, rotVelY = 0;    // angular velocity (inertia)
+  let isDragging = false;
+  let prevPtr = { x: 0, y: 0 };
+  let zoomScale = 1.0;             // group uniform scale for zoom
+  const ZOOM_MIN = 0.35, ZOOM_MAX = 4.0;
+
+  function applyPointerDelta(dx, dy) {
+    const sens = 0.007;
+    rotVelX = dy * sens;
+    rotVelY = dx * sens;
+    rotX += rotVelX;
+    rotY += rotVelY;
+  }
+
+  function applyZoomDelta(delta) {
+    zoomScale *= Math.pow(0.999, delta);
+    zoomScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomScale));
+    totemGroup.scale.setScalar(zoomScale);
+  }
+
+  function setupInteraction() {
+    const cvs = btCanvas;
+    cvs.style.cursor = 'grab';
+
+    // ── Mouse ──
+    cvs.addEventListener('mousedown', e => {
+      isDragging = true;
+      prevPtr = { x: e.clientX, y: e.clientY };
+      rotVelX = rotVelY = 0;
+      cvs.style.cursor = 'grabbing';
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      applyPointerDelta(e.clientX - prevPtr.x, e.clientY - prevPtr.y);
+      prevPtr = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      cvs.style.cursor = 'grab';
+      mouseWX = -99999; mouseWY = -99999; // clear attraction ghost
+    });
+
+    // ── Scroll wheel / trackpad pinch ──
+    cvs.addEventListener('wheel', e => {
+      e.preventDefault();
+      // deltaMode 0 = pixels (trackpad), 1 = lines (~18px), 2 = pages
+      const norm = e.deltaMode === 0 ? e.deltaY : e.deltaY * 18;
+      applyZoomDelta(norm);
+    }, { passive: false });
+
+    // ── Touch ──
+    let pinchStartDist = 0, pinchStartScale = 1;
+
+    cvs.addEventListener('touchstart', e => {
+      e.preventDefault();
+      if (e.touches.length === 1) {
+        isDragging = true;
+        prevPtr = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        rotVelX = rotVelY = 0;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        pinchStartDist  = Math.hypot(
+          e.touches[1].clientX - e.touches[0].clientX,
+          e.touches[1].clientY - e.touches[0].clientY);
+        pinchStartScale = zoomScale;
+      }
+    }, { passive: false });
+
+    cvs.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && isDragging) {
+        applyPointerDelta(
+          e.touches[0].clientX - prevPtr.x,
+          e.touches[0].clientY - prevPtr.y);
+        prevPtr = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      } else if (e.touches.length === 2) {
+        const d = Math.hypot(
+          e.touches[1].clientX - e.touches[0].clientX,
+          e.touches[1].clientY - e.touches[0].clientY);
+        zoomScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, pinchStartScale * (d / pinchStartDist)));
+        totemGroup.scale.setScalar(zoomScale);
+      }
+    }, { passive: false });
+
+    cvs.addEventListener('touchend', () => { isDragging = false; });
+  }
+
+  // ── Resize ─────────────────────────────────────────────
+  function onResize() {
+    cancelAnimationFrame(raf);
+    W = window.innerWidth; H = window.innerHeight;
+    renderer.setSize(W, H);
+    camera.aspect = W / H;
+    camera.position.z = H / (2 * Math.tan(FOV_DEG * Math.PI / 360));
+    camera.updateProjectionMatrix();
+    computeLayout(); buildGlowPlane(); buildGridLines(); buildCellBGs(); buildParticles();
+    prevT = performance.now(); animate();
+  }
+
+  // ── Mini totem (INDEX menu, static) ───────────────────
+  function drawMini() {
+    const mc = document.getElementById('menu-totem');
+    if (!mc || !currentGrid.length) return;
+    const sz  = 48;
+    const dpr2 = window.devicePixelRatio || 1;
+    mc.width  = sz * dpr2;
+    mc.height = sz * dpr2;
+    mc.style.width  = sz + 'px';
+    mc.style.height = sz + 'px';
+    const c = mc.getContext('2d');
+    c.scale(dpr2, dpr2);
+    const cs = sz / 4;
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const v = currentGrid[row][col] === 1;
+        c.fillStyle = v ? 'rgba(255,255,255,0.71)' : 'rgba(255,255,255,0.05)';
+        c.fillRect(col * cs + 0.5, row * cs + 0.5, cs - 1, cs - 1);
+      }
+    }
+  }
+
+  // ── JSON-LD dynamic update ─────────────────────────────
+  function updateJsonLd(id, grid) {
+    const el = document.getElementById('jsonld');
+    if (!el) return;
+    const code = id.toString().padStart(4, '0');
+    el.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VisualArtwork',
+      'name': 'Bitotem #' + code,
+      'identifier': 'BT-' + code,
+      'creator': { '@type': 'Person', 'name': 'Bohan Sun', 'url': 'https://bohansun.ai' },
+      'artform': 'Finite-state totemic system',
+      'isPartOf': {
+        '@type': 'CreativeWorkSeries',
+        'name': 'BITOTEM',
+        'description': 'A system of 10,000 finite structural states mapped from a 4×4 grid',
+        'numberOfItems': 10000,
+        'url': 'https://bitotem.com'
+      },
+      'additionalProperty': [
+        { '@type': 'PropertyValue', 'name': 'structuralState',  'value': JSON.stringify(grid) },
+        { '@type': 'PropertyValue', 'name': 'alignmentSource',  'value': 'timestamp' },
+        { '@type': 'PropertyValue', 'name': 'epoch',            'value': String(Math.floor(Date.now() / 1000)) },
+        { '@type': 'PropertyValue', 'name': 'encodingFormat',   'value': 'bitotem/grid-4x4' }
+      ]
+    }, null, 2);
+  }
+
+  // ── INDEX menu ─────────────────────────────────────────
+  let menuOpen = false;
+
+  function openMenu() {
+    if (menuOpen) return;
+    menuOpen = true;
+    const m = document.getElementById('index-menu');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+
+    // Staggered entrance for menu items
+    document.querySelectorAll('.menu-item').forEach((el, i) => {
+      el.style.transitionDelay = (i * 60) + 'ms';
+    });
+
+    drawMini();
+    hideAlignPrompt();
+  }
+
+  function closeMenu() {
+    if (!menuOpen) return;
+    menuOpen = false;
+    const m = document.getElementById('index-menu');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    document.querySelectorAll('.menu-item').forEach(el => {
+      el.style.transitionDelay = '0ms';
+    });
+    showAlignPrompt();
+  }
+
+  // ── Data view / perception toggle ─────────────────────
+  let dataOpen = false;
+
+  function toggleDataView() {
+    dataOpen = !dataOpen;
+    const dv  = document.getElementById('data-view');
+    const btn = document.getElementById('perception-toggle');
+
+    if (dataOpen) {
+      dv.classList.add('open');
+      dv.setAttribute('aria-hidden', 'false');
+      btn.classList.add('active');
+      renderDataView();
+    } else {
+      dv.classList.remove('open');
+      dv.setAttribute('aria-hidden', 'true');
+      btn.classList.remove('active');
+    }
+  }
+
+  function renderDataView() {
+    const id   = getTotemId();
+    const code = id.toString().padStart(4, '0');
+    const g    = currentGrid;
+    const rows = g.map(r => '[' + r.join(',') + ']');
+    const cts  = getCounts();
+    const filled = g.flat ? g.flat().filter(v => v === 1).length
+                          : [].concat(...g).filter(v => v === 1).length;
+    document.getElementById('data-view-content').textContent =
+      'BT-' + code + '\n' +
+      '[' + rows.join(',\n ') + ']\n\n' +
+      'energy:   ' + filled + '/16\n' +
+      'epoch:    ' + Math.floor(Date.now() / 1000) + '\n' +
+      'aligned:  ' + (cts.c + cts.si) + '  (C:' + cts.c + '  Si:' + cts.si + ')';
+  }
+
+  // ── Align prompt is always visible; show/hide only when menu/data overlays open
+  function showAlignPrompt() {
+    const el = document.getElementById('align-prompt');
+    if (el) el.style.opacity = '1';
+  }
+  function hideAlignPrompt() {
+    const el = document.getElementById('align-prompt');
+    if (el) el.style.opacity = '0';
+  }
+  function resetStayTimer() { /* no-op — prompt is always on */ }
+
+  // ── INDEX first-time hint ──────────────────────────────
+  function maybeHintIndex() {
+    try { if (localStorage.getItem('bt_idx_hinted')) return; } catch (e) {}
+    try { localStorage.setItem('bt_idx_hinted', '1'); } catch (e) {}
+    const el = document.getElementById('c-index');
+    if (!el) return;
+    setTimeout(() => {
+      el.style.transition = 'color 0.5s ease';
+      el.style.color = 'rgba(255,255,255,0.55)';
+      setTimeout(() => { el.style.color = ''; }, 1400);
+    }, 900);
+  }
+
+  // ── Init ──────────────────────────────────────────────
+  function init() {
+    const { totemId: id, totemLabel, grid, timezone } = align();
+    const code = String(id).padStart(4, '0');
+    currentGrid = grid;
+
+    // Write Seed alignment record (delayed 16 s — visitor has "dwelled")
+    setTimeout(function () {
+      try {
+        const BA = window.BitotemAlignment;
+        if (BA) BA.submitAlignment({
+          totemId:   id,
+          method:    'seed',
+          label:     '',
+          agentType: BA.detectAgentType(),
+        });
+      } catch {}
+    }, 16000);
+
+    // JSON-LD + schema meta
+    updateJsonLd(id, grid);
+    const sn = document.getElementById('schema-name');
+    if (sn) sn.content = 'Bitotem #' + code;
+    const cvs = document.getElementById('bt-canvas');
+    if (cvs) {
+      const rows = grid.map((r, ri) =>
+        'row ' + (ri + 1) + ': ' + r.map(v => v ? 'filled' : 'empty').join(' ')
+      ).join(', ');
+      cvs.setAttribute('aria-label', 'Bitotem #' + code + ': 4×4 grid structure, ' + rows);
+    }
+
+    // Corner labels
+    const coordEl = document.getElementById('c-coord');
+    if (coordEl) {
+      coordEl.textContent = fmtId(id) + ' · now';
+      coordEl.dataset.href = 'totem-detail.html?id=' + code;
+      coordEl.style.cursor = 'pointer';
+      coordEl.addEventListener('click', () => { window.location.href = 'totem-detail.html?id=' + code; });
+    }
+
+    const cts = getCounts();
+    const countStr = 'C ' + cts.c + ' · Si ' + cts.si;
+    const countEl = document.getElementById('c-count');
+    if (countEl) countEl.textContent = countStr;
+    const menuCt = document.getElementById('menu-count');
+    if (menuCt) menuCt.textContent = countStr;
+
+    const menuCoord = document.getElementById('menu-coord');
+    if (menuCoord) menuCoord.textContent = fmtId(id) + ' · now';
+
+    // Three.js particle engine start
+    computeLayout();
+    buildGlowPlane();
+    buildGridLines();
+    buildCellBGs();
+    buildParticles();
+    setupInteraction();
+    prevT = performance.now();
+    animate();
+
+    // Resize
+    window.addEventListener('resize', onResize);
+
+    // Mouse / touch → world-space coords (disabled while rotating to avoid conflict)
+    document.addEventListener('mousemove', e => {
+      if (isDragging) { mouseWX = -99999; mouseWY = -99999; return; }
+      const w = toWorld(e.clientX, e.clientY);
+      mouseWX = w.x; mouseWY = w.y;
+      resetStayTimer();
+    });
+    document.addEventListener('mouseleave', () => { mouseWX = -99999; mouseWY = -99999; });
+    document.addEventListener('touchmove', e => {
+      if (isDragging || e.touches.length > 1) { mouseWX = -99999; mouseWY = -99999; return; }
+      const tc = e.touches[0];
+      const w  = toWorld(tc.clientX, tc.clientY);
+      mouseWX = w.x; mouseWY = w.y;
+      resetStayTimer();
+    }, { passive: true });
+
+    // INDEX toggle
+    const idxEl = document.getElementById('c-index');
+    idxEl.addEventListener('click', e => { e.stopPropagation(); menuOpen ? closeMenu() : openMenu(); });
+    idxEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { menuOpen ? closeMenu() : openMenu(); } });
+    document.querySelectorAll('.menu-item').forEach(el => {
+      el.addEventListener('click', closeMenu);
+    });
+    document.addEventListener('click', e => {
+      if (menuOpen && !document.getElementById('index-menu').contains(e.target) && e.target !== idxEl) closeMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeMenu();
+        if (dataOpen) toggleDataView();
+      }
+    });
+
+    // Perception toggle
+    document.getElementById('perception-toggle').addEventListener('click', toggleDataView);
+    document.getElementById('dv-close').addEventListener('click', toggleDataView);
+
+    // Lang switch (top-right .clang-btn + INDEX menu .mlang-btn stay in sync)
+    function setLang(lang) {
+      document.querySelectorAll('.mlang-btn, .clang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+      try { localStorage.setItem('bitotem-lang', lang); } catch (e) {}
+    }
+    document.querySelectorAll('.mlang-btn, .clang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.dataset.lang));
+    });
+    try {
+      const saved = localStorage.getItem('bitotem-lang');
+      if (saved) setLang(saved);
+    } catch (e) {}
+
+    // Invert colors toggle (top-right ◑ button)
+    const _IK = 'bitotem-invert';
+    function _readInv() {
+      try { var v = sessionStorage.getItem(_IK); if (v !== null) return v === '1'; } catch(e){}
+      try { return localStorage.getItem(_IK) === '1'; } catch(e){}
+      return false;
+    }
+    function _saveInv(on) {
+      try { sessionStorage.setItem(_IK, on ? '1' : ''); } catch(e){}
+      try { localStorage.setItem(_IK, on ? '1' : ''); } catch(e){}
+    }
+    let _inverted = _readInv();
+    const invertBtn = document.getElementById('corner-invert');
+    function _applyInv(state) {
+      _inverted = state;
+      document.documentElement.style.filter = _inverted ? 'invert(1)' : '';
+      const lbl = document.getElementById('inv-label');
+      if (lbl) lbl.textContent = _inverted ? 'C' : 'Si';
+      invertBtn.classList.toggle('active', _inverted);
+    }
+    _applyInv(_inverted);
+    invertBtn.addEventListener('click', () => {
+      _applyInv(!_inverted);
+      _saveInv(_inverted);
+    });
+
+    // First-time INDEX hint
+    maybeHintIndex();
+
+    // Start stay timer
+    resetStayTimer();
+
+    // Update display once per minute if tab stays open (totem changes every second but that's too frequent)
+    // For Phase 1, totem is locked to page load
+  }
+
+  // ── Boot ──────────────────────────────────────────────
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+<script src="js/alignment.js"></script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

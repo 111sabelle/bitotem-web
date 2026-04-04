@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITOTEM — EXPLORE · 0000–9999</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="sub.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; background: #050505; }
+
+        .subnav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(5,5,5,0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        #catalog-fullpage {
+            position: fixed !important;
+            top: 48px !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            transform: none !important;
+            z-index: 1 !important;
+        }
+
+        #catalogFpClose { display: none; }
+
+        /* ── Hover tooltip ── */
+        #cfp-tooltip {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            background: rgba(6,6,8,0.94);
+            border: 0.5px solid rgba(255,255,255,0.14);
+            padding: 10px 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 300;
+            line-height: 1.9;
+            color: rgba(255,255,255,0.75);
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        #cfp-tooltip.visible { display: block; }
+        .cfp-tt-code {
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.92);
+            margin-bottom: 4px;
+        }
+        .cfp-tt-row { color: rgba(255,255,255,0.48); font-size: 8.5px; letter-spacing: 0.06em; }
+        .cfp-tt-row b { color: rgba(255,255,255,0.75); font-weight: 300; }
+        .cfp-tt-hint {
+            margin-top: 6px;
+            font-size: 8px;
+            letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.26);
+            text-transform: uppercase;
+        }
+
+        /* ── Aligned item marker ── */
+        .totem-catalog-item.is-aligned {
+            outline: 1px solid rgba(255,255,255,0.30);
+            outline-offset: -1px;
+            position: relative;
+        }
+        .totem-catalog-item.is-aligned::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.70);
+            pointer-events: none;
+        }
+
+        /* ── Filter: ALIGNED button ── */
+        .cfp-aligned-filter {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 8.5px;
+            font-weight: 300;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            background: none;
+            border: 0.5px solid rgba(255,255,255,0.18);
+            color: rgba(255,255,255,0.40);
+            padding: 4px 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .cfp-aligned-filter:hover { color: rgba(255,255,255,0.75); border-color: rgba(255,255,255,0.40); }
+        .cfp-aligned-filter.active {
+            color: rgba(255,255,255,0.85);
+            border-color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* ── BG color bar ── */
+        .cfp-bg-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0 4px;
+            flex-shrink: 0;
+        }
+        .cfp-bg-bar-label {
+            font-size: 9px;
+            color: rgba(255,255,255,0.30);
+            user-select: none;
+            line-height: 1;
+        }
+        .cfp-bg-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: min(260px, 40vw);
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, #000000, #ffffff);
+            outline: none;
+            cursor: pointer;
+            border: none;
+        }
+        .cfp-bg-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 18px;
+            border-radius: 2px;
+            background: rgba(255,255,255,0.85);
+            border: 1px solid rgba(0,0,0,0.4);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+        .cfp-bg-slider::-moz-range-thumb {
+            width: 12px;
+            height: 18px;
+            border-radius: 2px;
+            background: rgba(255,255,255,0.85);
+            border: 1px solid rgba(0,0,0,0.4);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SubNav (unified) ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<button id="catalogPageBtn" style="display:none">explore</button>
+
+<!-- ── Explore fullpage ── -->
+<div id="catalog-fullpage" class="cfp-open" aria-hidden="false">
+
+    <!-- header -->
+    <div class="cfp-header">
+        <button id="catalogFpClose" class="cfp-close-btn" style="display:none">✕</button>
+        <div class="cfp-header-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.5;flex-shrink:0">
+                <rect x="3"  y="3"  width="7" height="7" rx="1"/>
+                <rect x="14" y="3"  width="7" height="7" rx="1"/>
+                <rect x="3"  y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span class="cfp-title">EXPLORE&thinsp;0000–9999</span>
+            <span class="cfp-hint">Scroll to page · Left bar to sort &amp; resize</span>
+        </div>
+        <div class="cfp-header-center">
+            <div class="cfp-search-wrap">
+                <input type="text" id="cfpCodeInput" class="cfp-code-input" maxlength="4" placeholder="0000" title="Jump to code">
+                <button id="cfpCodeJump" class="cfp-code-btn" title="Jump">GO</button>
+            </div>
+            <div class="cfp-page-ctrl">
+                <button id="cfpPrevPage" class="cfp-pg-btn" title="Previous page">‹</button>
+                <span id="allTotemCatalogStatus" class="cfp-status">Loading 10,000 totems…</span>
+                <button id="cfpNextPage" class="cfp-pg-btn" title="Next page">›</button>
+            </div>
+        </div>
+        <div class="cfp-header-right"></div>
+    </div>
+
+    <!-- active filter bar (centered above grid) -->
+    <div class="cfp-filter-bar" id="cfpFilterBar"></div>
+
+    <!-- main body: left controls + centered grid -->
+    <div class="cfp-body">
+
+        <!-- left control bar -->
+        <div class="cfp-left-bar">
+            <div class="cfp-lb-sort">
+                <div class="cfp-lb-title">SORT</div>
+                <button class="cfp-sort-btn cfp-sort-active" data-sort="id-asc"      title="ID ascending">ID&thinsp;↑</button>
+                <button class="cfp-sort-btn"                  data-sort="id-desc"     title="ID descending">ID&thinsp;↓</button>
+                <button class="cfp-sort-btn"                  data-sort="dark-asc"    title="Dark cells ascending">DARK&thinsp;↑</button>
+                <button class="cfp-sort-btn"                  data-sort="dark-desc"   title="Dark cells descending">DARK&thinsp;↓</button>
+                <button class="cfp-sort-btn"                  data-sort="rarity-asc"  title="Rarest first">RARE&thinsp;↑</button>
+                <button class="cfp-sort-btn"                  data-sort="rarity-desc" title="Most common first">RARE&thinsp;↓</button>
+                <button class="cfp-sort-btn"                  data-sort="match-asc"   title="Match count ascending">MATCH&thinsp;↑</button>
+                <button class="cfp-sort-btn"                  data-sort="match-desc"  title="Match count descending">MATCH&thinsp;↓</button>
+            </div>
+            <div class="cfp-lb-aligned" style="margin-top:12px;">
+                <div class="cfp-lb-title">HISTORY</div>
+                <button class="cfp-aligned-filter" id="cfpAlignedFilter">ALIGNED ·&thinsp;<span id="cfpAlignedCount">0</span></button>
+            </div>
+            <div class="cfp-lb-sliders">
+                <div class="cfp-vslider-wrap">
+                    <span class="cfp-vs-end cfp-vs-top">+</span>
+                    <input type="range" id="totemCatalogMatrixSlider" class="cfp-vslider"
+                        min="0" max="13" step="1" value="7" orient="vertical" aria-label="Grid size">
+                    <div class="cfp-vs-end cfp-vs-bot cfp-matrix-value" id="totemCatalogMatrixValue">16×16</div>
+                    <span class="cfp-vs-name">GRID</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- totem grid (centered) -->
+        <div class="cfp-grid-wrap" id="allTotemCatalogViewport">
+            <div class="totem-catalog-grid" id="allTotemCatalogGrid"></div>
+
+            <!-- BG color bar -->
+            <div class="cfp-bg-bar-wrap">
+                <span class="cfp-bg-bar-label">◼</span>
+                <input type="range" id="cfpBgSlider"
+                    min="0" max="255" step="1" value="128"
+                    class="cfp-bg-slider" aria-label="Background brightness">
+                <span class="cfp-bg-bar-label">◻</span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- hover tooltip -->
+<div id="cfp-tooltip" role="tooltip" aria-hidden="true"></div>
+
+<!-- ── JS ── -->
+<script src="js/alignment.js"></script>
+<script src="totem-code.js"></script>
+<script src="totem-catalog.js"></script>
+<script src="catalog-page.js"></script>
+
+<script>
+    // ── Aligned-item marking: runs after every catalog page render ────────────
+    (function setupAlignedMarkers() {
+        // Build a Set of aligned codes from BitotemAlignment + alignDB
+        function getAlignedSet() {
+            const set = new Set();
+            // Source 1: BitotemAlignment (alignment.js)
+            if (window.BitotemAlignment) {
+                window.BitotemAlignment.getAlignedCodes().forEach(c => set.add(c));
+            }
+            // Source 2: alignDB's newer format (bitotem_totem_stats_v1)
+            try {
+                const db = JSON.parse(localStorage.getItem('bitotem_totem_stats_v1'));
+                if (db && db.totems) Object.keys(db.totems).forEach(c => set.add(c));
+            } catch {}
+            return set;
+        }
+
+        function markAlignedItems(gridEl) {
+            const aligned = getAlignedSet();
+            // Update counter badge
+            const countEl = document.getElementById('cfpAlignedCount');
+            if (countEl) countEl.textContent = aligned.size;
+            // Mark grid items
+            const items = gridEl ? gridEl.querySelectorAll('.totem-catalog-item') : [];
+            items.forEach(item => {
+                const code = item.dataset.code;
+                if (code && aligned.has(code)) {
+                    item.classList.add('is-aligned');
+                } else {
+                    item.classList.remove('is-aligned');
+                }
+            });
+        }
+
+        // Wire the render hook
+        window.onCatalogPageRender = markAlignedItems;
+
+        // ALIGNED filter button: toggle showing only aligned totems
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('cfpAlignedFilter');
+            if (!btn) return;
+            let alignedOnly = false;
+            btn.addEventListener('click', () => {
+                alignedOnly = !alignedOnly;
+                btn.classList.toggle('active', alignedOnly);
+                if (window.totemCatalogCtrl) {
+                    if (alignedOnly) {
+                        const codes = Array.from(getAlignedSet());
+                        if (codes.length) {
+                            window.totemCatalogCtrl.setActiveList(codes);
+                        } else {
+                            alignedOnly = false;
+                            btn.classList.remove('active');
+                        }
+                    } else {
+                        window.totemCatalogCtrl.setActiveList(null); // back to all
+                    }
+                }
+            });
+            // Initial count update
+            const aligned = getAlignedSet();
+            const countEl = document.getElementById('cfpAlignedCount');
+            if (countEl) countEl.textContent = aligned.size;
+        });
+    })();
+    // ─────────────────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.body.classList.add('mode-single');
+        const btn = document.getElementById('catalogPageBtn');
+        if (btn) btn.click();
+        document.getElementById('catalogFpClose')?.remove();
+
+        // Fallback: ensure totem grid items navigate to detail page
+        const grid = document.getElementById('allTotemCatalogGrid');
+        if (grid) {
+            grid.addEventListener('click', function(e) {
+                const item = e.target.closest ? e.target.closest('.totem-catalog-item') : null;
+                if (!item) return;
+                const code = item.dataset ? item.dataset.code : item.getAttribute('data-code');
+                if (!code) return;
+                window.location.href = 'totem-detail.html?id=' + code;
+            });
+        }
+
+        // BG color slider — only affects the grid square itself (gaps + padding)
+        // The outer wrap always stays #050505
+        const bgSliderEl = document.getElementById('cfpBgSlider');
+        const gridEl     = document.getElementById('allTotemCatalogGrid');
+        const gridWrap   = document.getElementById('allTotemCatalogViewport');
+        if (gridWrap) gridWrap.style.background = '#050505';
+        function applyGridBg(v) {
+            const h = Math.round(v).toString(16).padStart(2, '0');
+            if (gridEl) gridEl.style.background = '#' + h + h + h;
+        }
+        if (bgSliderEl) {
+            bgSliderEl.addEventListener('input', function() {
+                applyGridBg(+this.value);
+            });
+            applyGridBg(+bgSliderEl.value);
+        }
+    });
+</script>
+
+<!-- ── INDEX dropdown ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html"><span class="sub-menu-title">SYSTEM</span><span class="sub-menu-sub">The finite structure</span></a>
+    <a class="sub-menu-item" href="works.html"><span class="sub-menu-title">WORKS</span><span class="sub-menu-sub">Genesis Sixteen</span></a>
+    <a class="sub-menu-item" href="exhibition.html"><span class="sub-menu-title">EXHIBITION</span><span class="sub-menu-sub">Against Infinity · SVAAC 2026</span></a>
+    <a class="sub-menu-item" href="artist.html"><span class="sub-menu-title">ARTIST</span><span class="sub-menu-sub">Bohan Sun</span></a>
+    <a class="sub-menu-item" href="collect.html"><span class="sub-menu-title">COLLECT</span><span class="sub-menu-sub">Acquire</span></a>
+    <a class="sub-menu-item" href="align.html"><span class="sub-menu-title">ALIGN</span><span class="sub-menu-sub">Find this structure</span></a>
+    <a class="sub-menu-item" href="catalog.html"><span class="sub-menu-title">EXPLORE</span><span class="sub-menu-sub">10,000 states</span></a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

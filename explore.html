@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM · #0000</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .back {
+      position: fixed;
+      top: 26px; left: 30px;
+      font-size: 9px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      text-decoration: none;
+      transition: color 0.18s;
+      z-index: 10;
+    }
+    .back:hover { color: rgba(255,255,255,0.7); }
+
+    #c { display: block; }
+
+    .code {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.52em;
+      color: rgba(255,255,255,0.28);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 26px; right: 28px;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.1);
+      line-height: 2;
+      text-align: right;
+    }
+
+    .fade {
+      position: fixed; inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.08s ease;
+      z-index: 5;
+    }
+    .fade.on { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<a class="back" href="index.html">← Bitotem</a>
+<canvas id="c"></canvas>
+<div class="code" id="codeEl">#0000</div>
+<div class="hint">← → random ±<br>↑ ↓ random ±±<br>space random</div>
+<div class="fade" id="fadeEl"></div>
+
+<script>
+// ── Bitotem decode ──
+const COL = {
+  '0':[1,0,0,0],'1':[0,1,0,0],'2':[0,0,1,0],'3':[0,0,0,1],
+  '4':[1,1,0,0],'5':[0,1,1,0],'6':[0,0,1,1],'7':[1,1,1,0],
+  '8':[0,1,1,1],'9':[1,1,1,1]
+};
+function toCode(n) {
+  return String(((n % 10000) + 10000) % 10000).padStart(4, '0');
+}
+function decodeFlat(n) {
+  const code = toCode(n);
+  const cols = code.split('').map(d => COL[d] || [0,0,0,0]);
+  const flat = [];
+  for (let r = 0; r < 4; r++)
+    for (let c = 0; c < 4; c++)
+      flat.push(cols[c][r]);
+  return flat;
+}
+
+// ── Canvas ──
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const codeEl = document.getElementById('codeEl');
+const fadeEl = document.getElementById('fadeEl');
+const DPR    = Math.min(window.devicePixelRatio || 1, 2);
+
+let sz      = 0;
+let current = Math.floor(Math.random() * 10000);
+let flat    = decodeFlat(current);
+let busy    = false;
+
+const T0 = performance.now();
+
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+// ── Size ──
+function setSize() {
+  const margin = 90;
+  sz = Math.floor(Math.min(window.innerWidth * 0.88, (window.innerHeight - margin) * 0.88));
+  canvas.style.width  = sz + 'px';
+  canvas.style.height = sz + 'px';
+  canvas.width  = sz * DPR;
+  canvas.height = sz * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+// ── Draw: borders ──
+function drawBorders(lw, off, cell) {
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth   = lw;
+  for (let i = 0; i < 16; i++) {
+    if (!flat[i]) continue;
+    const col = i % 4, row = Math.floor(i / 4);
+    ctx.strokeRect(off + col * cell, off + row * cell, cell, cell);
+  }
+}
+
+// ── Draw: K-line wave clipped to yang cells ──
+function drawWave(t, lw, off, cell) {
+  if (!flat.some(v => v)) return;
+
+  const N = 4;
+  const inner = lw * 1.8; // inset from border edge
+
+  // Per-column yang range (mid + amplitude for wave mapping)
+  const ranges = Array.from({length: N}, (_, col) => {
+    const rows = [];
+    for (let row = 0; row < N; row++) {
+      if (flat[row * N + col]) rows.push(row);
+    }
+    if (!rows.length) return null;
+    const minR = Math.min(...rows), maxR = Math.max(...rows);
+    const topY = off + minR * cell + inner;
+    const botY = off + (maxR + 1) * cell - inner;
+    return { mid: (topY + botY) * 0.5, amp: (botY - topY) * 0.5 * 0.88 };
+  });
+
+  ctx.save();
+
+  // Clip path = interior of all yang cells
+  const clip = new Path2D();
+  for (let i = 0; i < 16; i++) {
+    if (!flat[i]) continue;
+    const col = i % N, row = Math.floor(i / N);
+    clip.rect(
+      off + col * cell + inner,
+      off + row * cell + inner,
+      cell - inner * 2,
+      cell - inner * 2
+    );
+  }
+  ctx.clip(clip);
+
+  // Build continuous wave across full width
+  // Wave y is mapped per-column to that column's yang range
+  const STEPS = 320;
+  const wavePoints = [];
+
+  for (let s = 0; s <= STEPS; s++) {
+    const frac = s / STEPS;                          // 0 → 1 (left → right)
+    const colI = Math.min(N - 1, Math.floor(frac * N));
+    const rng  = ranges[colI];
+    if (!rng) continue;
+
+    const x = off + frac * (sz - lw);
+
+    // Multi-frequency composite wave (K-line aesthetic)
+    const w =
+      Math.sin(2 * Math.PI * (1.6 * frac - 0.65 * t)) * 0.52 +
+      Math.sin(2 * Math.PI * (4.2 * frac - 1.15 * t)) * 0.26 +
+      Math.sin(2 * Math.PI * (8.5 * frac - 1.90 * t)) * 0.14 +
+      Math.sin(2 * Math.PI * (17  * frac - 3.10 * t)) * 0.06 +
+      Math.sin(2 * Math.PI * (0.5 * frac - 0.22 * t)) * 0.02; // very slow drift
+
+    const y = rng.mid + w * rng.amp;
+    wavePoints.push({ x, y });
+  }
+
+  if (wavePoints.length < 2) { ctx.restore(); return; }
+
+  // Build path once, draw in multiple passes for glow
+  const path = new Path2D();
+  path.moveTo(wavePoints[0].x, wavePoints[0].y);
+  for (let i = 1; i < wavePoints.length; i++) {
+    path.lineTo(wavePoints[i].x, wavePoints[i].y);
+  }
+
+  ctx.lineJoin = 'round';
+  ctx.lineCap  = 'round';
+
+  // Pass 1 — wide outer halo
+  ctx.shadowBlur  = 28;
+  ctx.shadowColor = 'rgba(255,255,255,0.6)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth   = 14;
+  ctx.stroke(path);
+
+  // Pass 2 — mid glow
+  ctx.shadowBlur  = 14;
+  ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+  ctx.lineWidth   = 5;
+  ctx.stroke(path);
+
+  // Pass 3 — bright core
+  ctx.shadowBlur  = 6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth   = 1.6;
+  ctx.stroke(path);
+
+  ctx.restore();
+}
+
+// ── Main animation loop ──
+function frame(ts) {
+  const t = (ts - T0) / 1000;
+
+  const lw   = Math.max(1.5, sz * 0.006);
+  const off  = lw / 2;
+  const cell = (sz - lw) / 4;
+
+  ctx.clearRect(0, 0, sz, sz);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, sz, sz);
+
+  drawBorders(lw, off, cell);
+  drawWave(t, lw, off, cell);
+
+  requestAnimationFrame(frame);
+}
+
+// ── Navigate (random jumps) ──
+function go(minDelta, maxDelta, sign) {
+  if (busy) return;
+  busy = true;
+  const delta = sign * rand(minDelta, maxDelta);
+
+  fadeEl.classList.add('on');
+  setTimeout(() => {
+    current = ((current + delta) % 10000 + 10000) % 10000;
+    flat    = decodeFlat(current);
+    codeEl.textContent  = '#' + toCode(current);
+    document.title      = 'BITOTEM · #' + toCode(current);
+    fadeEl.classList.remove('on');
+    setTimeout(() => { busy = false; }, 90);
+  }, 80);
+}
+
+// ── Keyboard ──
+document.addEventListener('keydown', e => {
+  switch (e.key) {
+    case 'ArrowRight': e.preventDefault(); go(1,   200,  +1); break;
+    case 'ArrowLeft':  e.preventDefault(); go(1,   200,  -1); break;
+    case 'ArrowDown':  e.preventDefault(); go(200, 2000, +1); break;
+    case 'ArrowUp':    e.preventDefault(); go(200, 2000, -1); break;
+    case ' ':          e.preventDefault(); go(0, 9999, Math.random() < 0.5 ? 1 : -1); break;
+  }
+});
+
+// ── Touch swipe ──
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 36)
+    go(1, 200, dx < 0 ? +1 : -1);
+  else if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 36)
+    go(200, 2000, dy < 0 ? +1 : -1);
+}, { passive: true });
+
+// ── Init ──
+setSize();
+codeEl.textContent = '#' + toCode(current);
+document.title     = 'BITOTEM · #' + toCode(current);
+requestAnimationFrame(frame);
+window.addEventListener('resize', () => { setSize(); });
+</script>
+
+</body>
+</html>

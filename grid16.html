@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM · All 16 Works</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #080808;
+      overflow: hidden;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV — floating over grid ── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 200;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, transparent 100%);
+    }
+    .nav-back {
+      font-size: 10px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: rgba(255,255,255,0.95); }
+    .nav-title {
+      font-size: 10px;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* ── 4×4 GRID fills viewport ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 25vh);
+      width: 100vw;
+      height: 100vh;
+      gap: 1px;
+      background: #111;     /* gap color */
+    }
+
+    /* ── Each video cell ── */
+    .cell {
+      position: relative;
+      overflow: hidden;
+      background: #0c0c0c;
+      cursor: pointer;
+    }
+
+    /* Vimeo iframe — sized to always cover the cell regardless of aspect ratio */
+    .cell iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      /* 177.78% = 100*(16/9) — covers cell height for 16:9 video */
+      width: 177.78%;
+      height: 177.78%;
+      min-width: 100%;
+      min-height: 100%;
+      transform: translate(-50%, -50%);
+      border: none;
+      pointer-events: none;
+    }
+
+    /* Hover: bottom gradient + totem number */
+    .cell-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 9px;
+      background: linear-gradient(to top,
+        rgba(0,0,0,0.65) 0%,
+        rgba(0,0,0,0.0) 55%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .cell:hover .cell-overlay { opacity: 1; }
+
+    .cell-num {
+      font-size: 9px;
+      letter-spacing: 0.42em;
+      color: rgba(255,255,255,0.82);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    /* Loading shimmer before video starts */
+    .cell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        #0f0f0f 35%,
+        #1a1a1a 50%,
+        #0f0f0f 65%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.8s linear infinite;
+      z-index: 0;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* Hide shimmer once iframe has loaded */
+    .cell.loaded::before { display: none; }
+
+    /* ── MOBILE: 2 columns, scrollable ── */
+    @media (max-width: 700px) {
+      html, body { overflow-y: auto; overflow-x: hidden; }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(8, 50vw);
+        height: auto;
+      }
+      .cell iframe {
+        width: 200%;
+        height: 200%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Bitotem</a>
+  <span class="nav-title">All 16 &nbsp;·&nbsp; 4 × 4</span>
+</nav>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const TOTEMS = [
+  { num: '0958', vimeoId: '1171569806' },
+  { num: '6644', vimeoId: '1171569685' },
+  { num: '1331', vimeoId: '1171569604' },
+  { num: '6100', vimeoId: '1171569508' },
+  { num: '1462', vimeoId: '1171569398' },
+  { num: '3367', vimeoId: '1171569259' },
+  { num: '3900', vimeoId: '1171569187' },
+  { num: '4556', vimeoId: '1171569067' },
+  { num: '1748', vimeoId: '1171568946' },
+  { num: '6529', vimeoId: '1171568822' },
+  { num: '0479', vimeoId: '1171568691' },
+  { num: '8848', vimeoId: '1171568513' },
+  { num: '9559', vimeoId: '1171568403' },
+  { num: '7959', vimeoId: '1171568299' },
+  { num: '9879', vimeoId: '1171568160' },
+  { num: '9999', vimeoId: '1171569913' },
+];
+
+const grid = document.getElementById('grid');
+
+TOTEMS.forEach(t => {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://player.vimeo.com/video/${t.vimeoId}?background=1&autoplay=1&loop=1&muted=1&controls=0&title=0&byline=0&portrait=0&dnt=1`;
+  iframe.allow = 'autoplay; fullscreen';
+  iframe.setAttribute('frameborder', '0');
+  iframe.addEventListener('load', () => cell.classList.add('loaded'));
+
+  const overlay = document.createElement('div');
+  overlay.className = 'cell-overlay';
+  overlay.innerHTML = `<span class="cell-num">#${t.num}</span>`;
+
+  cell.appendChild(iframe);
+  cell.appendChild(overlay);
+
+  // Click → go to that totem's detail page
+  cell.addEventListener('click', () => {
+    window.location.href = `totem.html?num=${t.num}`;
+  });
+
+  grid.appendChild(cell);
+});
+</script>
+
+</body>
+</html>

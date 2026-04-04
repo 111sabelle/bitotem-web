@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events — BITOTEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --serif:      'Playfair Display', Georgia, serif;
+      --body-serif: 'IBM Plex Serif', Georgia, serif;
+      --sans:       'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --bg: #f7f7f7;
+      --ink: #111;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body-serif);
+      font-weight: 300;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(247,247,247,0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .nav-logo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      z-index: 1;
+    }
+    .nav-logo img {
+      height: 44px;
+      width: 44px;
+      object-fit: contain;
+      clip-path: inset(10% round 0px);
+      display: block;
+      transition: opacity 0.25s;
+    }
+    .nav-logo:hover img { opacity: 0.70; }
+    .nav-back {
+      font-family: var(--sans);
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.455);
+      transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--ink); }
+
+    /* ── HERO ── */
+    .event-hero {
+      padding: 80px 48px 56px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .event-tag {
+      font-family: var(--sans);
+      font-size: 0.54rem;
+      letter-spacing: 0.40em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.481);
+      margin-bottom: 20px;
+    }
+    .event-title {
+      font-family: var(--sans);
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .event-subtitle {
+      font-family: var(--body-serif);
+      font-size: 1rem;
+      font-style: italic;
+      color: rgba(0,0,0,0.92);
+      margin-bottom: 32px;
+    }
+    .event-meta-row {
+      display: flex;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .event-meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .em-label {
+      font-family: var(--sans);
+      font-size: 0.48rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.481);
+    }
+    .em-value {
+      font-family: var(--body-serif);
+      font-size: 0.88rem;
+      color: rgba(0,0,0,0.92);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .event-body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 64px 48px 100px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 80px;
+      align-items: start;
+    }
+
+    /* ── PHOTOS GRID ── */
+    .section-label {
+      font-family: var(--sans);
+      font-size: 0.52rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.481);
+      margin-bottom: 20px;
+    }
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 56px;
+    }
+    .photo-cell {
+      aspect-ratio: 4/3;
+      background: #e4e4e4;
+      overflow: hidden;
+      position: relative;
+    }
+    .photo-cell img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.2em;
+      color: rgba(0,0,0,0.26);
+      text-transform: uppercase;
+    }
+
+    /* ── TOTEMS IN THIS EVENT ── */
+    .totems-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+    .totem-chip {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid rgba(0,0,0,0.14);
+      font-family: var(--sans);
+      font-size: 0.52rem;
+      letter-spacing: 0.18em;
+      color: rgba(0,0,0,0.92);
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .totem-chip:hover { border-color: rgba(0,0,0,0.65); color: var(--ink); }
+
+    /* ── PEOPLE SECTIONS ── */
+    .people-block { margin-bottom: 44px; }
+    .people-block-title {
+      font-family: var(--sans);
+      font-size: 0.50rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.676);
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      margin-bottom: 16px;
+    }
+    .person-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .person-card:last-child { border-bottom: none; }
+    .person-info {}
+    .person-name {
+      font-family: var(--body-serif);
+      font-size: 0.90rem;
+      color: rgba(0,0,0,0.92);
+      margin-bottom: 2px;
+    }
+    .person-role {
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.16em;
+      color: rgba(0,0,0,0.676);
+    }
+    .person-socials {
+      display: flex;
+      gap: 10px;
+    }
+    .social-link {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.12em;
+      color: rgba(0,0,0,0.845);
+      transition: color 0.25s;
+      padding: 4px 8px;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .social-link:hover { color: var(--ink); border-color: rgba(0,0,0,0.676); }
+
+    /* ── SIDEBAR ── */
+    .sidebar { }
+    .sidebar-card {
+      border: 1px solid rgba(0,0,0,0.09);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+    .sidebar-card-title {
+      font-family: var(--sans);
+      font-size: 0.50rem;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.481);
+      margin-bottom: 14px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label {
+      font-family: var(--sans);
+      font-size: 0.46rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.845);
+    }
+    .stat-value {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      color: rgba(0,0,0,0.92);
+    }
+
+    /* Curator accounts */
+    .curator-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-family: var(--sans);
+      font-size: 0.50rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.767);
+      transition: color 0.25s;
+    }
+    .curator-link:last-child { border-bottom: none; }
+    .curator-link:hover { color: var(--ink); }
+    .curator-link-platform {
+      font-size: 0.44rem;
+      color: rgba(0,0,0,0.325);
+    }
+
+    @media (max-width: 800px) {
+      .event-hero, .event-body { padding: 48px 24px 60px; }
+      .event-body { grid-template-columns: 1fr; gap: 48px; }
+      .photos-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 480px) {
+      .nav { padding: 0 16px; height: 52px; }
+      .nav-back { font-size: 0.52rem; letter-spacing: 0.14em; }
+      .event-hero { padding: 40px 20px 48px; }
+      .event-title { font-size: clamp(1.4rem, 8vw, 2.2rem) !important; }
+      .event-meta-row { flex-direction: column; gap: 6px; }
+      .event-body { padding: 32px 20px 48px; }
+      .photos-grid { grid-template-columns: 1fr; }
+      .photo-cell img { max-height: 60vw; width: 100%; object-fit: cover; }
+      .people-block { gap: 16px; }
+      .person-card { min-width: 100%; }
+    }
+    .invert-btn { background:none;border:1px solid rgba(0,0,0,0.16);border-radius:2px;cursor:pointer;font-size:0.82rem;width:26px;height:22px;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,0.55);transition:color 0.22s,border-color 0.22s;padding:0;line-height:1;position:relative;z-index:99999; }
+    .invert-btn:hover { color:#000;border-color:rgba(0,0,0,0.45); }
+    body.inverted::after { content:'';position:fixed;inset:0;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:99998; }
+    .lang-switch { display:flex;align-items:center;gap:2px; }
+    .lang-btn { background:none;border:none;cursor:pointer;font-family:var(--sans);font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(0,0,0,0.39);padding:4px 7px;transition:color 0.25s;line-height:1; }
+    .lang-btn:hover { color:rgba(0,0,0,0.91); }
+    .lang-btn.active { color:var(--ink);font-weight:500; }
+    .lang-sep { font-size:0.52rem;color:rgba(0,0,0,0.234);user-select:none;line-height:1; }
+  </style>
+  <script src="js/i18n.js"></script>
+</head>
+<body>
+
+<nav class="nav" style="position:sticky;top:0;">
+  <!-- Left: back -->
+  <a class="nav-back" id="navBack" href="index.html#totems" data-i18n="events.back">← Back</a>
+
+  <!-- Centre: logo (absolute) -->
+  <a href="index.html" class="nav-logo">
+    <img src="images/logo-grid.png" alt="BITOTEM">
+  </a>
+
+  <!-- Right: lang -->
+  <div style="display:flex;align-items:center;gap:14px;">
+    <button class="invert-btn" id="invertBtn" title="Invert colors">◑</button>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" data-lang="zh">中</button>
+    </div>
+  </div>
+</nav>
+
+<div class="event-hero" id="eventHero">
+  <div class="event-tag" data-i18n="events.tag">关联事件</div>
+  <div class="event-title" id="evTitle">—</div>
+  <div class="event-subtitle" id="evSubtitle"></div>
+  <div class="event-meta-row">
+    <div class="event-meta-item">
+      <span class="em-label">日期</span>
+      <span class="em-value" id="evDate">—</span>
+    </div>
+    <div class="event-meta-item">
+      <span class="em-label">地点</span>
+      <span class="em-value" id="evLocation">—</span>
+    </div>
+    <div class="event-meta-item" id="evVenueMeta" style="display:none">
+      <span class="em-label">场馆</span>
+      <span class="em-value" id="evVenue">—</span>
+    </div>
+    <div class="event-meta-item" id="evTypeMeta" style="display:none">
+      <span class="em-label">类型</span>
+      <span class="em-value" id="evType">—</span>
+    </div>
+    <div class="event-meta-item">
+      <span class="em-label">展出作品</span>
+      <span class="em-value" id="evCount">—</span>
+    </div>
+  </div>
+</div>
+
+<div class="event-body">
+  <!-- Left: main content -->
+  <div class="event-main">
+
+    <!-- Photo gallery -->
+    <div class="section-label" data-i18n="events.photos">现场影像</div>
+    <div class="photos-grid" id="photosGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Totems present -->
+    <div class="section-label" data-i18n="events.works">展出 Bitotem</div>
+    <div class="totems-row" id="totemsRow"></div>
+
+    <!-- People: Creators -->
+    <div class="people-block" id="creatorBlock">
+      <div class="people-block-title">创作者</div>
+    </div>
+
+    <!-- People: Curators -->
+    <div class="people-block" id="curatorBlock">
+      <div class="people-block-title">策划者</div>
+    </div>
+
+    <!-- People: Collectors -->
+    <div class="people-block" id="collectorBlock">
+      <div class="people-block-title">藏家</div>
+    </div>
+
+    <!-- People: Attendees -->
+    <div class="people-block" id="attendeeBlock">
+      <div class="people-block-title">在场者</div>
+    </div>
+
+    <!-- People: Quoters / Press -->
+    <div class="people-block" id="quoterBlock">
+      <div class="people-block-title">引用者 / 媒体</div>
+    </div>
+  </div>
+
+  <!-- Right: sidebar -->
+  <div class="sidebar">
+    <!-- Stats -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-title">事件统计</div>
+      <div class="stat-row">
+        <span class="stat-label">展出作品</span>
+        <span class="stat-value" id="sideEvCount">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">在场人数</span>
+        <span class="stat-value" id="sideAttendeeCount">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">页面浏览</span>
+        <span class="stat-value" id="sideViews">—</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">引用次数</span>
+        <span class="stat-value" id="sideQuotes">—</span>
+      </div>
+    </div>
+
+    <!-- Curator direct links -->
+    <div class="sidebar-card">
+      <div class="sidebar-card-title">策划者账号</div>
+      <div id="curatorLinks">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// EVENT DATA — expand here as events happen
+// ═══════════════════════════════════
+// Helper — shared creator record
+const _bohan = {
+  name: 'Bohan Sun',
+  role: '艺术家 / 创作者',
+  socials: [
+    { platform: 'X',         handle: '@sbh_studio', url: 'https://x.com/sbh_studio' },
+    { platform: 'Instagram', handle: '@bohan.sun',  url: 'https://instagram.com/bohan.sun' },
+  ],
+};
+const ALL_16 = ['0958','6644','1331','6100','1462','3367','3900','4556','1748','6529','0479','8848','9559','7959','9879','9999'];
+
+const EVENTS = {
+
+  /* ── 2026 ── */
+  'sv-opening-0315': {
+    title: 'BITOTEM AGAINST INFINITY',
+    subtitle: 'A Finite-State Totemic System · SVAAC, Silicon Valley',
+    date: '2026.03.15 — 05.01',
+    location: '150 E Santa Clara St. Suite B, San Jose CA 95113',
+    venue: 'SVAAC · Silicon Valley Asian Art Center',
+    type: 'Solo Exhibition',
+    totems: ALL_16,
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2025 ── */
+  'sf-museum-0214': {
+    title: 'SF Museum 展',
+    subtitle: 'BITOTEM Exhibition · San Francisco Museum · Valentine\'s Day 2025',
+    date: '2025.02.14',
+    location: 'San Francisco, CA',
+    venue: 'SF Museum',
+    type: 'Group Exhibition',
+    totems: ALL_16,
+    photos: [
+      // 用户提供的第三张图可放在这里
+      // { src: '/images/events/sf-museum-01.jpg', caption: '展览现场' },
+    ],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2024 ── */
+  'hk-artexpo-0516': {
+    title: '香港国际文化创意博览会',
+    subtitle: '第二届香港国际文化创意博览会暨首届"千帆出海"数字创意博览会 · ARTHONG KONG EXPO',
+    date: '2024.05.16 – 05.19',
+    location: 'Hong Kong',
+    venue: 'ARTHONG KONG EXPO',
+    type: 'Group Exhibition',
+    totems: ALL_16,
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [
+      { name: '硅基图腾 Silicon Based Totem', role: '作品引用 / 展览图录', socials: [] },
+    ],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  'beijing-letsvision-2024': {
+    title: "Let's Vision OS 北京",
+    subtitle: "SB TOTEM 参展 · 全球首届 VisionOS 创造者大会 · Let's Vision OS · 北京 2024",
+    date: '2024.03',
+    location: 'Beijing, CN',
+    venue: "Let's Vision OS",
+    type: 'Conference',
+    totems: ALL_16,
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [
+      { name: 'SB TOTEM', role: '参展作品 · 链上代码生成艺术 / Coding art, on chain', socials: [] },
+    ],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2024 · 木星美术馆 ── */
+  'beijing-jupiter-2140-2024': {
+    title: '有效加速·2140',
+    subtitle: '木星美术馆 NODE ARTWORK · 硅基图腾 Silicon Based Totem · 北京 2024',
+    date: '2024.01.31 – 03.17',
+    location: 'Beijing, CN',
+    venue: '木星美术馆',
+    type: 'Group Exhibition',
+    totems: [],   // 前身作品《How-2-10k》，非当前16件
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [
+      { name: '《How-2-10k》', role: '参展作品 · 链上代码生成艺术 · 2022 / Coding art, on chain', socials: [] },
+    ],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2024 · 保利拍卖 ── */
+  'macau-poly-auction-2024': {
+    title: 'QQL #301 & SBH · 保利拍卖夜',
+    subtitle: '澳门保利文化 × 美高梅慈善拍卖之夜 · 成交价 220,000 HKD · 2024',
+    date: '2024',
+    location: 'Macau',
+    venue: '澳门保利文化 × 美高梅',
+    type: 'Auction',
+    totems: [],   // 独立拍品，非16件Bitotem
+    photos: [],
+    creators: [
+      _bohan,
+      { name: 'Tyler Hobbs', role: '联合创作者 · QQL 系列', socials: [
+        { platform: 'X', handle: '@tylerxhobbs', url: 'https://x.com/tylerxhobbs' }
+      ]},
+    ],
+    curators:   [],
+    collectors: [
+      { name: '—', role: '拍品成交藏家 · 220,000 HKD', socials: [] },
+    ],
+    attendees:  [],
+    followers:  [],
+    quoters:    [
+      { name: '《QQL #301 & SBH》', role: '140cm × 100cm · 由 SBH Studio 与 Tyler Hobbs 联合以代码算法共创的东方太极主题图腾 · 2022–2024', socials: [] },
+    ],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '220,000 HKD' },
+  },
+
+  /* ── 2023 · CAFA Lecture ── */
+  'cafa-lecture-2023': {
+    title: 'How to Respond to the Age of Infinite Generation',
+    subtitle: 'Lecture at Central Academy of Fine Arts Museum · Beijing · 2023.03.15',
+    date: '2023.03.15',
+    location: 'Beijing, CN',
+    venue: 'Museum of Central Academy of Fine Arts',
+    type: 'Lecture',
+    totems: [],
+    photos: [
+      { src: 'images/cafa-lecture-2023.png', caption: 'Bohan Sun at CAFA, March 15, 2023' },
+    ],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [
+      { name: '"How to Respond to the Age of Infinite Generation"', role: 'On March 15, 2023 — six months after large language models began reshaping global imagination — Bohan Sun delivered this lecture at CAFA. Three years later, Bitotem stands as a structural answer.', socials: [] },
+    ],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2023 · 硅基3号 ── */
+  'shanghai-silicon3-2023': {
+    title: '硅基3号 · Shanghai Media Art Museum',
+    subtitle: 'Silicon Base No.3 · 上海媒体艺术馆 · 2023.10 · 6×6×6m',
+    date: '2023.10',
+    location: 'Shanghai, CN',
+    venue: '上海媒体艺术馆',
+    type: 'Solo Exhibition',
+    totems: [],
+    photos: [
+      { src: 'images/exh-silicon3-1.png', caption: '硅基3号 · 现场' },
+      { src: 'images/exh-silicon3-2.png', caption: '硅基3号 · 细节' },
+      { src: 'images/exh-silicon3-3.png', caption: '硅基3号 · 展览现场' },
+      { src: 'images/work-2023-silicon3-install.png', caption: 'Silicon-based No.3 – large-scale immersive installation · 6×6×6m' },
+    ],
+    creators:   [_bohan],
+    curators:   [], collectors: [], attendees: [], followers: [],
+    quoters:    [{ name: 'Silicon Base No.3 · 6×6×6m', role: 'Monumental installation exploring the relationship between humanity, the cosmos, and the emergence of silicon-based civilization. Invited viewers to reflect on humanity\'s position in a universe increasingly shaped by intelligent systems.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2023 · 硅基未来 ── */
+  'beijing-silicon-future-2023': {
+    title: '硅基未来·科创生成',
+    subtitle: '北京 2023 "硅基未来·科创生成" 科创艺术节 · SB TOTEM',
+    date: '2023',
+    location: 'Beijing, CN',
+    venue: '科创艺术节',
+    type: 'Group Exhibition',
+    totems: [],
+    photos: [],
+    creators:   [_bohan],
+    curators:   [], collectors: [], attendees: [], followers: [],
+    quoters:    [{ name: '《SB TOTEM》', role: '参展作品 · [SILICON BASED TOTEM] · 链上代码生成艺术 / Coding art, on chain · 2024', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2022 ── */
+  'bitotem-system-2022': {
+    title: 'Bitotem Genesis System — 10,000 Structural Units',
+    subtitle: '2022 · Bitotem 万格图腾系统',
+    date: '2022', location: '',
+    venue: '', type: 'Solo',
+    totems: ALL_16,
+    photos: [
+      { src: 'images/work-2022-bitotem-system.png', caption: 'Early Bitotem system – the 10,000 structural framework' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'Bitotem Genesis', role: 'A finite set of ten thousand structural units reflecting Yin–Yang dynamics and Daoist aesthetics, mapping symbolic structures onto algorithmic composition.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2021 ── */
+  'trading-flower-ucca-2021': {
+    title: 'Trading Flower — UCCA Labs',
+    subtitle: 'UCCA Labs · Beijing · 2021',
+    date: '2021', location: 'Beijing, CN',
+    venue: 'UCCA Labs', type: 'Group Exhibition',
+    totems: [],
+    photos: [
+      { src: 'images/work-2021-trading-flower.png', caption: '"Trading Flower" – real-time visualization of financial systems' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: '"Trading Flower"', role: 'Presented at UCCA Labs alongside works by Beeple. Real-time visualization of transactional structures through algorithmic imagery.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2020 ── */
+  'pomellato-gan-2020': {
+    title: 'GAN Generative Imagery · Pomellato',
+    subtitle: '2020 · Algorithmic imagery commissioned by Pomellato (Italy)',
+    date: '2020', location: '',
+    venue: '', type: 'Commission',
+    totems: [],
+    photos: [
+      { src: 'images/work-2020-pomellato.png', caption: 'Algorithmic imagery commissioned by Pomellato (Italy)' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'GAN / Pomellato', role: 'A visual system using Generative Adversarial Networks (GAN) to explore machine-generated visual structures and the relationship between AI and aesthetic production.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2018 ── */
+  'endless-cafa-2018': {
+    title: 'Endless — CAFA Graduation Exhibition',
+    subtitle: '中央美术学院毕业展 · 2018 · 无止',
+    date: '2018', location: 'Beijing, CN',
+    venue: 'Central Academy of Fine Arts', type: 'Solo',
+    totems: [],
+    photos: [
+      { src: 'images/work-2018-endless.png', caption: '"Endless" – graduation project exploring screen imagery and perception · Acquired by CAFAMuseum' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: '"Endless" 168.2cm×145.7cm×2', role: 'Easel Painting and Multimedia Imagery. Collected by the CAFA Art Museum. Invited to "Art in the Age of AI Image" at Tsinghua University.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2017 ── */
+  'structural-painting-2017': {
+    title: 'Structural Painting — Mixed Media',
+    subtitle: '2017 · 结构绘画 综合材料',
+    date: '2017', location: '',
+    venue: '', type: 'Solo',
+    totems: [],
+    photos: [
+      { src: 'images/work-2017-structural-painting.png', caption: 'Structural painting through mixed media · Nameless 120cm-120cm · 2017' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: '"Nameless" 120×120cm 综合材料 2017', role: 'Exploring relationships between geometry, materials, and compositional structure. Mixed media painting to investigate systematic visual organization.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2016 ── */
+  'cafa-early-works-2016': {
+    title: 'Early Works — CAFA Graduate Studies',
+    subtitle: '中央美术学院研究生 · 2016',
+    date: '2016', location: 'Beijing, CN',
+    venue: 'Central Academy of Fine Arts', type: 'Solo',
+    totems: [],
+    photos: [
+      { src: 'images/work-2016-cylinders.png', caption: 'Early transition from figurative painting toward abstraction' },
+      { src: 'images/work-2016-cylinders-grid.png', caption: 'Light and structure exploration · 2016' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'CAFA Graduate Studies · 2016', role: 'Began shifting from traditional representational painting to structural and conceptual exploration, marking the beginning of long-term research into visual systems.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2024 additions ── */
+  'self-miracle-k11-2024': {
+    title: 'Self-miracle(2024) · K11 Art Foundation × Cheng Ran × SBHstudio',
+    subtitle: 'K11 Art Foundation · Seoul · 2024.09.04',
+    date: '2024.09.04', location: 'Seoul, KR',
+    venue: 'K11 Art Foundation · Seoul Auction', type: 'Group Exhibition',
+    totems: [],
+    photos: [
+      { src: 'images/work-2024-self-miracle.png', caption: 'Self-miracle(2024) — NFT generative art · K11 Art Foundation' },
+      { src: 'images/work-2024-self-miracle-k11.png', caption: 'Self-miracle – exhibited at K11 Seoul Auction' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: '"Self-miracle"', role: 'NFT generative art project. Collaboratively launched by Sun Bohan, Cheng Ran, and K11 Art Foundation. Sold at Seoul Auction "Lunar Water" exhibition. One of the largest NFT launch events in Asia.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+  'sbtotem-visionpro-2024': {
+    title: 'SBTotem — Coding Art on Apple Vision Pro',
+    subtitle: '2024 · SBTotem · 空间代码艺术 Vision Pro',
+    date: '2024', location: '',
+    venue: '', type: 'Solo',
+    totems: [],
+    photos: [
+      { src: 'images/work-2024-sbtotem-visionpro.png', caption: 'SBTotem – coding art on Apple Vision Pro · 2024' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'SBTotem · Vision Pro', role: 'First exploration of Bitotem entering a four-dimensional computational environment, expanding from physical space into spatial computing. Created shortly after the global launch of Apple Vision Pro.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+  'neuralized-bitotem-2024': {
+    title: 'Neuralized Bitotem System',
+    subtitle: '2024 · Bitotem 神经化系统',
+    date: '2024', location: '',
+    venue: '', type: 'Solo',
+    totems: ALL_16,
+    photos: [
+      { src: 'images/work-2024-neuralized.png', caption: 'Neuralized Bitotem system — cross-network generative visualization' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'Neuralized Bitotem', role: 'The Bitotem language gradually evolved into a cross-network generative system. The work explored how structural visual systems could operate similarly to neural networks.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+  'bitotem-algo-framework-2025': {
+    title: 'Bitotem Algorithmic Framework',
+    subtitle: '2025 · Bitotem 算法框架',
+    date: '2025', location: '',
+    venue: '', type: 'Solo',
+    totems: ALL_16,
+    photos: [
+      { src: 'images/work-2025-algo-framework.png', caption: 'Bitotem Algorithmic Framework · 2025' },
+      { src: 'images/work-2025-bitotem-grid.png', caption: 'Bitotem system — fully developed algorithmic visual architecture' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'Bitotem Algorithmic Framework · 2025', role: 'The Bitotem system evolved into a fully developed algorithmic visual architecture, integrating structural mathematics, symbolic composition, and generative computation.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── 2024 · silicon skin ── */
+  'shanghai-silicon-skin-2024': {
+    title: 'Silicon Skin',
+    subtitle: '硅基皮肤 · 上海 · 2024',
+    date: '2024.11', location: 'Shanghai, CN',
+    venue: '', type: 'Solo',
+    totems: [],
+    photos: [
+      { src: 'images/work-2024-silicon-skin.png', caption: 'Silicon Skin · 2024' },
+    ],
+    creators: [_bohan], curators: [], collectors: [], attendees: [], followers: [],
+    quoters: [{ name: 'Silicon Skin · 硅基皮肤', role: 'A sculptural investigation into the material structure of Bitotem, exploring how algorithmic visual systems could translate into physical form.', socials: [] }],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  /* ── Upcoming ── */
+  'osaka-expo-2025': {
+    title: 'BITOTEM — 大阪世博会',
+    subtitle: 'BITOTEM · 大阪世界博览会 · Osaka, Japan',
+    date: '2025',
+    location: 'Osaka, JP',
+    venue: '大阪世博会',
+    type: 'Upcoming',
+    totems: ALL_16,
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+  'hangzhou-2050': {
+    title: 'BITOTEM — 2050 杭州',
+    subtitle: 'BITOTEM · 2050 · 杭州',
+    date: '2050',
+    location: 'Hangzhou, CN',
+    venue: '2050 大会',
+    type: 'Upcoming',
+    totems: ALL_16,
+    photos: [],
+    creators:   [_bohan],
+    curators:   [],
+    collectors: [],
+    attendees:  [],
+    followers:  [],
+    quoters:    [],
+    stats: { attendeeCount: '—', eventViews: 0, quotes: '—' },
+  },
+
+};
+
+// ── Invert toggle ──
+(function () {
+  const btn = document.getElementById('invertBtn');
+  const body = document.body;
+  const KEY = 'bitotem-inverted';
+  if (localStorage.getItem(KEY) === '1') body.classList.add('inverted');
+  if (btn) btn.addEventListener('click', () => {
+    const on = body.classList.toggle('inverted');
+    localStorage.setItem(KEY, on ? '1' : '0');
+  });
+})();
+
+// ═══════════════════════════════════
+// RENDER
+// ═══════════════════════════════════
+function renderPeopleBlock(blockId, people, totemRef) {
+  const block = document.getElementById(blockId);
+  if (!people || people.length === 0) { block.style.display = 'none'; return; }
+  block.style.display = '';
+  people.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'person-card';
+    const socHtml = (p.socials || []).map(s =>
+      `<a class="social-link" href="${s.url}" target="_blank" rel="noopener">${s.platform}</a>`
+    ).join('');
+    card.innerHTML = `
+      <div class="person-info">
+        <div class="person-name">${p.name}</div>
+        <div class="person-role">${p.role}</div>
+      </div>
+      <div class="person-socials">${socHtml}</div>`;
+    block.appendChild(card);
+  });
+}
+
+function init() {
+  const params  = new URLSearchParams(location.search);
+  const eventId = params.get('event') || 'sv-opening-0315';
+  const refTotem= params.get('totem') || '';
+  const ev      = EVENTS[eventId];
+
+  if (!ev) {
+    document.getElementById('evTitle').textContent = '事件不存在';
+    return;
+  }
+
+  // Update back link
+  if (refTotem) {
+    document.getElementById('navBack').href = `totem.html?id=${refTotem}`;
+    document.getElementById('navBack').textContent = `← Bitotem #${refTotem}`;
+  }
+
+  // Header
+  document.title = `${ev.title} — BITOTEM Events`;
+  document.getElementById('evTitle').textContent    = ev.title;
+  document.getElementById('evSubtitle').textContent = ev.subtitle;
+  document.getElementById('evDate').textContent     = ev.date;
+  document.getElementById('evLocation').textContent = ev.location;
+  document.getElementById('evCount').textContent    = ev.totems.length + ' 件';
+
+  if (ev.venue) {
+    document.getElementById('evVenue').textContent = ev.venue;
+    document.getElementById('evVenueMeta').style.display = '';
+  }
+  if (ev.type) {
+    document.getElementById('evType').textContent = ev.type;
+    document.getElementById('evTypeMeta').style.display = '';
+  }
+
+  // Photos
+  const grid = document.getElementById('photosGrid');
+  const photoCount = Math.max(ev.photos.length, 6); // show at least 6 placeholders
+  for (let i = 0; i < photoCount; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'photo-cell';
+    if (ev.photos[i]) {
+      cell.innerHTML = `<img src="${ev.photos[i].src}" alt="${ev.photos[i].caption || ''}">`;
+    } else {
+      cell.innerHTML = `<div class="photo-placeholder">图片待上传</div>`;
+    }
+    grid.appendChild(cell);
+  }
+
+  // Totems
+  const tRow = document.getElementById('totemsRow');
+  ev.totems.forEach(num => {
+    const a = document.createElement('a');
+    a.className = 'totem-chip';
+    a.href = `totem.html?id=${num}`;
+    a.textContent = `Bitotem #${num}`;
+    // Highlight the totem we came from
+    if (num === refTotem) a.style.cssText = 'border-color:rgba(0,0,0,0.65);color:#111;';
+    tRow.appendChild(a);
+  });
+
+  // People
+  renderPeopleBlock('creatorBlock',  ev.creators,   'creators');
+  renderPeopleBlock('curatorBlock',  ev.curators,   'curators');
+  renderPeopleBlock('collectorBlock',ev.collectors, 'collectors');
+  renderPeopleBlock('attendeeBlock', ev.attendees,  'attendees');
+  renderPeopleBlock('quoterBlock',   ev.quoters,    'quoters');
+
+  // Sidebar stats
+  document.getElementById('sideEvCount').textContent    = ev.totems.length;
+  document.getElementById('sideAttendeeCount').textContent = ev.stats.attendeeCount || '—';
+  document.getElementById('sideViews').textContent      = (ev.stats.eventViews || 0).toLocaleString();
+  document.getElementById('sideQuotes').textContent     = ev.stats.quotes || '—';
+
+  // Curator quick-links
+  const cLinks = document.getElementById('curatorLinks');
+  const allCurators = [...(ev.creators || []), ...(ev.curators || [])];
+  if (allCurators.length === 0) {
+    cLinks.parentElement.style.display = 'none';
+  } else {
+    allCurators.forEach(p => {
+      (p.socials || []).forEach(s => {
+        const a = document.createElement('a');
+        a.className = 'curator-link';
+        a.href = s.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = `
+          <span>${p.name} · ${s.handle}</span>
+          <span class="curator-link-platform">${s.platform} →</span>`;
+        cLinks.appendChild(a);
+      });
+    });
+  }
+
+  // Track event page view
+  _trackEventView(eventId);
+}
+
+async function _trackEventView(eventId) {
+  try {
+    const res = await fetch(`/api/views?id=event_${eventId}`, { method: 'POST' });
+    if (res.ok) {
+      const { count } = await res.json();
+      document.getElementById('sideViews').textContent = Number(count).toLocaleString();
+    }
+  } catch (_) {}
+}
+
+init();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

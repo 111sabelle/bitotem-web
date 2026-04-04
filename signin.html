@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — BITOTEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --serif:      'Playfair Display', Georgia, serif;
+      --body-serif: 'IBM Plex Serif', Georgia, serif;
+      --sans:       'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      background: #f8f8f8;
+      color: #111;
+      font-family: var(--body-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(248,248,248,0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1rem;
+      letter-spacing: 0.42em;
+      color: #111;
+      opacity: 0.85;
+      text-decoration: none;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.08);
+      padding: 56px 48px 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Totem sigil — mini 4×4 identity mark */
+    .sigil-wrap {
+      margin-bottom: 36px;
+    }
+    #sigilCanvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .card-sub {
+      font-family: var(--sans);
+      font-size: 0.52rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.676);
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    /* ── GOOGLE SIGN-IN BUTTON ── */
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 20px;
+      border: 1px solid rgba(0,0,0,0.16);
+      background: #fff;
+      color: rgba(0,0,0,0.92);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+      margin-bottom: 20px;
+    }
+    .google-btn:hover { border-color: rgba(0,0,0,0.676); background: #fafafa; }
+    .google-btn svg { flex-shrink: 0; }
+
+    /* Divider */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    .or-line { flex: 1; height: 1px; background: rgba(0,0,0,0.08); }
+    .or-text {
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.22em;
+      color: rgba(0,0,0,0.325);
+      text-transform: uppercase;
+    }
+
+    /* X (Twitter) connect */
+    .x-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border: 1px solid rgba(0,0,0,0.16);
+      background: #fff;
+      color: rgba(0,0,0,0.92);
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+      text-decoration: none;
+      margin-bottom: 36px;
+    }
+    .x-btn:hover { border-color: rgba(0,0,0,0.676); background: #fafafa; }
+
+    .card-note {
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.12em;
+      color: rgba(0,0,0,0.676);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .card-note a { color: rgba(0,0,0,0.455); }
+
+    /* ── SIGNED-IN STATE ── */
+    .profile-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 20px;
+      border: 2px solid rgba(0,0,0,0.08);
+    }
+    .profile-name {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .profile-email {
+      font-family: var(--sans);
+      font-size: 0.48rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.676);
+      margin-bottom: 28px;
+    }
+    /* Verified X account badge */
+    .profile-x-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 0.56rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,0,0,0.845);
+      text-decoration: none;
+      border: 1px solid rgba(0,0,0,0.12);
+      padding: 7px 14px;
+      margin-bottom: 36px;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .profile-x-link:hover { color: #111; border-color: rgba(0,0,0,0.767); }
+    .profile-x-verified {
+      font-size: 0.40rem;
+      letter-spacing: 0.22em;
+      color: rgba(0,0,0,0.676);
+      margin-left: 4px;
+    }
+
+    .continue-btn {
+      width: 100%;
+      padding: 13px;
+      background: #111;
+      color: #fff;
+      border: none;
+      font-family: var(--sans);
+      font-size: 0.60rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.25s;
+      margin-bottom: 16px;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+    .continue-btn:hover { opacity: 0.75; }
+
+    .signout-btn {
+      font-family: var(--sans);
+      font-size: 0.44rem;
+      letter-spacing: 0.18em;
+      color: rgba(0,0,0,0.325);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    .signout-btn:hover { color: rgba(0,0,0,0.78); }
+
+    /* Number badge for first user */
+    .user-index {
+      font-family: var(--serif);
+      font-size: 0.60rem;
+      color: rgba(0,0,0,0.234);
+      letter-spacing: 0.20em;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 44px 28px 40px; }
+    }
+    .lang-switch { display:flex;align-items:center;gap:2px; }
+    .lang-btn { background:none;border:none;cursor:pointer;font-family:var(--sans);font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(0,0,0,0.39);padding:4px 7px;transition:color 0.25s;line-height:1; }
+    .lang-btn:hover { color:rgba(0,0,0,0.91); }
+    .lang-btn.active { color:var(--ink);font-weight:500; }
+    .lang-sep { font-size:0.52rem;color:rgba(0,0,0,0.234);user-select:none;line-height:1; }
+  </style>
+  <script src="js/i18n.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">BITOTEM</a>
+  <div class="lang-switch">
+    <button class="lang-btn active" data-lang="en">EN</button>
+    <span class="lang-sep">·</span>
+    <button class="lang-btn" data-lang="zh">中</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="card">
+
+    <!-- Sigil -->
+    <div class="sigil-wrap">
+      <canvas id="sigilCanvas" width="76" height="76"></canvas>
+    </div>
+
+    <!-- Sign-in form (shown when not logged in) -->
+    <div id="signinForm">
+      <div class="card-title">进入系统</div>
+      <div class="card-sub">Sign in to BITOTEM</div>
+
+      <!-- Google One Tap container -->
+      <div id="g_id_onload"
+           data-client_id="YOUR_GOOGLE_CLIENT_ID"
+           data-callback="handleGoogleCredential"
+           data-auto_prompt="false">
+      </div>
+
+      <button class="google-btn" onclick="triggerGoogleSignIn()">
+        <!-- Google "G" logo SVG -->
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-21 0-1.3-.2-2.7-.5-4z"/>
+          <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.1 19.2 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 16.3 2 9.6 6.5 6.3 14.7z"/>
+          <path fill="#FBBC05" d="M24 46c5.5 0 10.5-1.9 14.4-5l-6.7-5.5C29.6 37 26.9 38 24 38c-5.7 0-10.6-3.1-13.1-7.7l-7 5.4C7.5 42.7 15.2 46 24 46z"/>
+          <path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-1 3.2-3.3 5.9-6.2 7.6l6.7 5.5C40 38.1 44.5 31.5 44.5 24c0-1.3-.2-2.7-.5-4z"/>
+        </svg>
+        使用 Google 账号登录
+      </button>
+
+      <div class="or-divider">
+        <div class="or-line"></div>
+        <div class="or-text">or</div>
+        <div class="or-line"></div>
+      </div>
+
+      <!-- X / Twitter connect (OAuth redirect — configure in Vercel) -->
+      <a class="x-btn" href="/api/auth/twitter" id="xSignInBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        使用 X / Twitter 账号登录
+      </a>
+
+      <div class="card-note">
+        登录即表示你同意 BITOTEM 的使用条款。<br/>
+        你的信息仅用于身份认证，不做其他用途。
+      </div>
+    </div>
+
+    <!-- Signed-in profile (shown after login) -->
+    <div id="profileView" class="profile-wrap">
+      <img class="profile-avatar" id="profileAvatar" src="" alt="avatar" />
+      <div class="user-index" id="userIndex">— User #0001 —</div>
+      <div class="profile-name" id="profileName"></div>
+      <div class="profile-email" id="profileEmail"></div>
+
+      <!-- Linked X account (for the artist / first user) -->
+      <a class="profile-x-link" id="profileXLink" href="https://x.com/sbh_studio" target="_blank" rel="noopener" style="display:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        <span id="profileXHandle">@sbh_studio</span>
+        <span class="profile-x-verified">已授权 ✓</span>
+      </a>
+
+      <a class="continue-btn" id="continueBtn" href="index.html">进入 BITOTEM</a>
+      <button class="signout-btn" onclick="signOut()">退出登录</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SIGIL — draw a decorative 4×4 pattern on the card
+// ═══════════════════════════════════════════════════════
+(function drawSigil() {
+  // Fixed pattern for the sign-in card (Totem #9999 pattern)
+  const pattern = [
+    1,1,1,1,
+    1,1,1,1,
+    1,1,1,1,
+    1,1,1,1,
+  ];
+  // Use Totem #9999 encoding: '9999' → col pattern
+  // Actually draw a custom sigil (4 diagonal-ish cells)
+  const SIGIL = [
+    1,0,0,1,
+    0,1,1,0,
+    0,1,1,0,
+    1,0,0,1,
+  ];
+  const canvas = document.getElementById('sigilCanvas');
+  const N = 4, CELL = 16, GAP = 3;
+  canvas.width  = N * CELL + (N - 1) * GAP; // 73px
+  canvas.height = N * CELL + (N - 1) * GAP;
+  const ctx = canvas.getContext('2d');
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      ctx.fillStyle = SIGIL[r * N + c] === 1 ? '#111' : '#eaeaea';
+      ctx.fillRect(c * (CELL + GAP), r * (CELL + GAP), CELL, CELL);
+    }
+  }
+})();
+
+// ═══════════════════════════════════════════════════════
+// AUTH STATE — stored in localStorage
+// Key: bitotem_user  Value: JSON { name, email, picture, xHandle, userIndex }
+// ═══════════════════════════════════════════════════════
+const USER_KEY = 'bitotem_user';
+
+function loadUser() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; }
+}
+function saveUser(u) {
+  localStorage.setItem(USER_KEY, JSON.stringify(u));
+}
+function signOut() {
+  localStorage.removeItem(USER_KEY);
+  showSignIn();
+}
+
+// ── User index counter (local, starts at 1) ──
+function getOrAssignIndex() {
+  const u = loadUser();
+  if (u && u.userIndex) return u.userIndex;
+  // Try to get from server (Vercel KV), fall back to 1
+  return 1;
+}
+
+// ═══════════════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════════════
+function showSignIn() {
+  document.getElementById('signinForm').style.display = '';
+  document.getElementById('profileView').style.display = 'none';
+}
+
+function showProfile(user) {
+  document.getElementById('signinForm').style.display = 'none';
+  const pv = document.getElementById('profileView');
+  pv.style.display = 'flex';
+
+  document.getElementById('profileAvatar').src     = user.picture || '';
+  document.getElementById('profileAvatar').style.display = user.picture ? '' : 'none';
+  document.getElementById('profileName').textContent  = user.name || '';
+  document.getElementById('profileEmail').textContent = user.email || '';
+
+  const idx = user.userIndex || 1;
+  document.getElementById('userIndex').textContent = `— User #${String(idx).padStart(4, '0')} —`;
+
+  // Show linked X account if present
+  const xLink = document.getElementById('profileXLink');
+  if (user.xHandle) {
+    document.getElementById('profileXHandle').textContent = user.xHandle;
+    xLink.href = `https://x.com/${user.xHandle.replace('@', '')}`;
+    xLink.style.display = 'inline-flex';
+  } else {
+    xLink.style.display = 'none';
+  }
+
+  // Back link: go to where they came from
+  const ref = new URLSearchParams(location.search).get('ref');
+  if (ref) document.getElementById('continueBtn').href = decodeURIComponent(ref);
+}
+
+// ═══════════════════════════════════════════════════════
+// GOOGLE SIGN-IN
+// Replace YOUR_GOOGLE_CLIENT_ID with your actual OAuth client ID from:
+// https://console.developers.google.com/
+// ═══════════════════════════════════════════════════════
+function triggerGoogleSignIn() {
+  // Render Google One Tap / popup programmatically
+  if (typeof google === 'undefined') {
+    alert('Google 登录服务加载中，请稍后再试。');
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: 'YOUR_GOOGLE_CLIENT_ID',
+    callback: handleGoogleCredential,
+  });
+  google.accounts.id.prompt();
+}
+
+async function handleGoogleCredential(response) {
+  // Decode the JWT credential (base64url → JSON)
+  try {
+    const parts = response.credential.split('.');
+    const payload = JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+
+    // Assign a user index (post to server to get an incremented index)
+    let userIndex = 1;
+    try {
+      const res = await fetch('/api/views?id=user_count', { method: 'POST' });
+      if (res.ok) { const d = await res.json(); userIndex = d.count; }
+    } catch (_) {}
+
+    const user = {
+      name:       payload.name,
+      email:      payload.email,
+      picture:    payload.picture,
+      sub:        payload.sub,          // Google unique ID
+      xHandle:    null,                 // set after X OAuth
+      userIndex,
+      signedInAt: Date.now(),
+    };
+
+    // Special case: first/artist user — link @sbh_studio
+    if (payload.email === 'boohansun@gmail.com' || userIndex === 1) {
+      user.xHandle    = '@sbh_studio';
+      user.isArtist   = true;
+    }
+
+    saveUser(user);
+    showProfile(user);
+  } catch (err) {
+    console.error('Google credential parse error:', err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// X OAUTH CALLBACK (handled via Vercel /api/auth/twitter)
+// After redirect back, URL has ?xHandle=@handle
+// ═══════════════════════════════════════════════════════
+(function checkXCallback() {
+  const params = new URLSearchParams(location.search);
+  const xHandle = params.get('xHandle');
+  if (!xHandle) return;
+
+  const user = loadUser();
+  if (user) {
+    user.xHandle = xHandle;
+    saveUser(user);
+  }
+  // Clean URL
+  history.replaceState({}, '', location.pathname);
+})();
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+(function init() {
+  const user = loadUser();
+  if (user) {
+    showProfile(user);
+  } else {
+    showSignIn();
+  }
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

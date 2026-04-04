@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — Genesis Sixteen</title>
+  <meta name="description" content="The first sixteen realized Bitotems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <style>
+    .page-main { max-width: 860px; }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin: 0 0 64px;
+    }
+    .work-cell {
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      transition: background 0.2s;
+    }
+    .work-cell:hover { background: rgba(255,255,255,0.05); }
+
+    .work-grid-wrap {
+      padding: 14px;
+    }
+    .work-totem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      width: 100%;
+      aspect-ratio: 1;
+    }
+    .work-totem-cell {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.08);
+    }
+    .work-totem-cell.on { background: rgba(255,255,255,1.00); }
+
+    .work-info {
+      padding: 8px 14px 16px;
+    }
+    .work-num {
+      font-size: 11px; letter-spacing: 0.10em;
+      color: rgba(255,255,255,0.52);
+    }
+    .work-title {
+      font-size: 10px; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.26);
+      margin-top: 2px;
+    }
+
+    .work-overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5,5,5,0.75);
+      opacity: 0; transition: opacity 0.2s;
+      font-size: 11px; letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.91);
+    }
+    .work-cell:hover .work-overlay { opacity: 1; }
+
+    .works-footer-text {
+      font-size: 12px; line-height: 2.0;
+      color: var(--fg-low); margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .works-grid { grid-template-columns: repeat(2, 1fr); }
+      .page-main { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 360px) {
+      .works-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link active">WORKS</a>
+    <a href="exhibition.html" class="subnav-link">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="page-main">
+
+  <h1 class="page-title">Genesis Sixteen</h1>
+  <p class="page-subtitle">The first sixteen realized Bitotems.</p>
+
+  <!-- 4×4 works grid -->
+  <div class="works-grid" id="works-grid"></div>
+
+  <p class="works-footer-text">
+    These are the first 16 coordinates of a 10,000-state universe.<br>
+    Algorithmic system, aluminum, custom square display<br>
+    64 × 64 × 8 cm · Edition 1/1
+  </p>
+  <p><a href="catalog.html">Explore all 10,000 states →</a></p>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>
+  © 2026 Bohan Sun<br>
+  <span id="footer-count">C — · Si —</span>
+</footer>
+
+<!-- ── INDEX overlay ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+<script>
+(function () {
+  const BCOS = [
+    [1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],
+    [1,1,0,0],[0,1,1,0],[0,0,1,1],
+    [1,1,1,0],[0,1,1,1],[1,1,1,1],
+  ];
+
+  // Original genesis order matching totem.html's array (same sequence as grid16.html)
+  const TOTEMS = [
+    { num: '0958' }, { num: '6644' }, { num: '1331' }, { num: '6100' },
+    { num: '1462' }, { num: '3367' }, { num: '3900' }, { num: '4556' },
+    { num: '1748' }, { num: '6529' }, { num: '0479' }, { num: '8848' },
+    { num: '9559' }, { num: '7959' }, { num: '9879' }, { num: '9999' },
+  ];
+
+  function makeGrid(num) {
+    const digits = num.split('').map(Number);
+    const g = [];
+    for (let row = 0; row < 4; row++) {
+      g[row] = digits.map(d => BCOS[d][row]);
+    }
+    return g;
+  }
+
+  const container = document.getElementById('works-grid');
+  TOTEMS.forEach(t => {
+    const grid = makeGrid(t.num);
+    const cell = document.createElement('div');
+    cell.className = 'work-cell';
+    cell.innerHTML = `
+      <div class="work-grid-wrap">
+        <div class="work-totem-grid" id="wg-${t.num}"></div>
+      </div>
+      <div class="work-info">
+        <div class="work-num">#${t.num}</div>
+        <div class="work-title">64 × 64 × 8 cm</div>
+      </div>
+      <div class="work-overlay">VIEW →</div>
+    `;
+    cell.addEventListener('click', () => {
+      window.location.href = `totem.html?id=${t.num}`;
+    });
+    container.appendChild(cell);
+
+    // Render totem grid
+    const gridEl = cell.querySelector(`#wg-${t.num}`);
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const c = document.createElement('div');
+        c.className = 'work-totem-cell' + (grid[row][col] ? ' on' : '');
+        gridEl.appendChild(c);
+      }
+    }
+  });
+
+  // Footer count
+  const BASE_C = 847, BASE_Si = 224;
+  const fc = document.getElementById('footer-count');
+  if (fc) {
+    try {
+      const c  = BASE_C  + parseInt(localStorage.getItem('bt_c')  || '0', 10);
+      const si = BASE_Si + parseInt(localStorage.getItem('bt_si') || '0', 10);
+      fc.textContent = 'C ' + c + ' · Si ' + si;
+    } catch (e) {}
+  }
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>

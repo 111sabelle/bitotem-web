@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>!function(){var k="bitotem-invert";try{var v=sessionStorage.getItem(k)||localStorage.getItem(k);if(v==="1"){document.documentElement.style.filter="invert(1)";sessionStorage.setItem(k,"1")}}catch(e){}}();</script><!-- bitotem-invert-early -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITOTEM — Against Infinity</title>
+  <meta name="description" content="Against Infinity — BITOTEM solo exhibition. Silicon Valley Asian Art Center, 2026." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sub.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ExhibitionEvent",
+    "name": "Against Infinity",
+    "description": "A solo exhibition of BITOTEM by Bohan Sun",
+    "startDate": "2026-03-15",
+    "endDate": "2026-05-15",
+    "location": {
+      "@type": "Place",
+      "name": "Silicon Valley Asian Art Center",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "150 E Santa Clara St. Suite B",
+        "addressLocality": "San Jose",
+        "addressRegion": "CA",
+        "postalCode": "95113",
+        "addressCountry": "US"
+      }
+    },
+    "organizer": { "@type": "Person", "name": "Bohan Sun", "url": "https://bohansun.ai" }
+  }
+  </script>
+  <style>
+    /* ── Current exhibition hero ── */
+    .exh-hero {
+      padding: 32px 0 40px;
+      border-bottom: 0.5px solid rgba(255,255,255,0.08);
+      margin-bottom: 56px;
+    }
+    .exh-hero-tag {
+      font-size: 9px; letter-spacing: 0.26em; text-transform: uppercase;
+      color: rgba(255,255,255,0.36); margin-bottom: 16px;
+    }
+    .exh-hero-title {
+      font-size: 18px; font-weight: 400; letter-spacing: 0.08em;
+      color: var(--fg-high); margin-bottom: 4px; line-height: 1.4;
+    }
+    .exh-hero-sub {
+      font-size: 11px; letter-spacing: 0.06em;
+      color: var(--fg-low); margin-bottom: 28px;
+    }
+    .exh-meta-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 5px 16px;
+      font-size: 12px;
+      margin-bottom: 28px;
+    }
+    .exh-meta-k { color: rgba(255,255,255,0.29); letter-spacing: 0.06em; }
+    .exh-meta-v { color: var(--fg); }
+    .exh-hero-desc { font-size: 12px; line-height: 2.0; color: var(--fg-low); margin-bottom: 20px; }
+    .exh-hero-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; }
+    .exh-hero-link {
+      color: rgba(255,255,255,0.46);
+      border-bottom: 0.5px solid rgba(255,255,255,0.16);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .exh-hero-link:hover { color: var(--fg); border-bottom-color: rgba(255,255,255,0.58); }
+
+    /* ── Timeline ── */
+    .timeline-year {
+      font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(255,255,255,0.23); padding: 20px 0 8px;
+      border-top: 0.5px solid rgba(255,255,255,0.05);
+      margin-top: 12px;
+    }
+    .timeline-year:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+
+    .tl-row {
+      border-bottom: 0.5px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+    }
+    .tl-row-main {
+      display: grid;
+      grid-template-columns: 90px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      transition: opacity 0.2s;
+    }
+    .tl-row:hover .tl-row-main { opacity: 0.85; }
+
+    .tl-date {
+      font-size: 10px; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.29); white-space: nowrap;
+    }
+    .tl-title {
+      font-size: 12px; letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.81); line-height: 1.5;
+    }
+    .tl-location {
+      font-size: 10px; letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.23); margin-top: 2px;
+    }
+    .tl-badge {
+      font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 3px 8px;
+      border: 0.5px solid rgba(255,255,255,0.13);
+      color: rgba(255,255,255,0.33);
+      white-space: nowrap; align-self: start; margin-top: 2px;
+    }
+    .tl-badge.solo       { border-color: rgba(255,255,255,0.29); color: rgba(255,255,255,0.65); }
+    .tl-badge.upcoming,
+    .tl-badge.ended      { border-color: rgba(255,255,255,0.13); color: rgba(255,255,255,0.33); }
+    .tl-badge.lecture    { border-color: rgba(180,200,255,0.20); color: rgba(180,200,255,0.45); }
+    .tl-badge.auction    { border-color: rgba(255,220,150,0.20); color: rgba(255,220,150,0.45); }
+
+    /* Expandable detail panel */
+    .tl-detail {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.45s ease, padding 0.3s ease;
+    }
+    .tl-row.open .tl-detail {
+      max-height: 600px;
+    }
+    .tl-detail-inner {
+      padding: 0 0 20px 102px; /* align with title column */
+      font-size: 12px; line-height: 2.0;
+      color: rgba(255,255,255,0.52);
+    }
+    .tl-detail-link {
+      display: inline-block; margin-top: 10px; font-size: 10px;
+      letter-spacing: 0.10em; color: rgba(255,255,255,0.39);
+      border-bottom: 0.5px solid rgba(255,255,255,0.13);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tl-detail-link:hover { color: rgba(255,255,255,0.84); border-bottom-color: rgba(255,255,255,0.46); }
+    .tl-toggle {
+      font-size: 10px; color: rgba(255,255,255,0.23);
+      transition: transform 0.3s;
+      align-self: start; margin-top: 4px;
+    }
+    .tl-row.open .tl-toggle { transform: rotate(45deg); }
+
+    @media (max-width: 520px) {
+      .tl-row-main { grid-template-columns: 72px 1fr auto; gap: 8px; }
+      .tl-detail-inner { padding-left: 0; }
+      .exh-meta-grid { grid-template-columns: 1fr; }
+      .exh-meta-k { color: rgba(255,255,255,0.20); font-size: 9px; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SubNav ── -->
+<nav class="subnav" id="subnav">
+  <a href="index.html" class="subnav-logo no-ul">BITOTEM</a>
+  <div class="subnav-links">
+    <a href="system.html"     class="subnav-link">SYSTEM</a>
+    <a href="works.html"      class="subnav-link">WORKS</a>
+    <a href="exhibition.html" class="subnav-link active">EXHIBITION</a>
+    <a href="artist.html"     class="subnav-link">ARTIST</a>
+    <a href="collect.html"    class="subnav-link">COLLECT</a>
+    <a href="align.html"      class="subnav-link">ALIGN</a>
+  </div>
+  <span class="subnav-index" id="subnav-index" role="button" tabindex="0">INDEX</span>
+</nav>
+
+<!-- ── Main content ── -->
+<main class="page-main">
+
+  <!-- Current exhibition hero -->
+  <div class="exh-hero">
+    <div class="exh-hero-tag">Current Exhibition</div>
+    <div class="exh-hero-title">BITOTEM AGAINST INFINITY</div>
+    <div class="exh-hero-sub">A Finite-State Totemic System · Bohan Sun</div>
+
+    <div class="exh-meta-grid">
+      <span class="exh-meta-k">Dates</span>
+      <span class="exh-meta-v">2026.03.15 — 05.15</span>
+      <span class="exh-meta-k">Venue</span>
+      <span class="exh-meta-v">Silicon Valley Asian Art Center (SVAAC)</span>
+      <span class="exh-meta-k">Address</span>
+      <span class="exh-meta-v">150 E Santa Clara St. Suite B, San Jose, CA 95113</span>
+      <span class="exh-meta-k">Hours</span>
+      <span class="exh-meta-v">Tue – Sat · 12:00 – 17:00</span>
+      <span class="exh-meta-k">Admission</span>
+      <span class="exh-meta-v">Free</span>
+      <span class="exh-meta-k">Works</span>
+      <span class="exh-meta-v">Genesis Sixteen · Edition 1/1 · 64×64×8 cm each</span>
+    </div>
+
+    <p class="exh-hero-desc">Against Infinity presents BITOTEM as a structural counter to the infinite image generation of the AI era. Where contemporary AI systems produce billions of images with no fixed endpoint, BITOTEM defines a closed universe of exactly 10,000 totemic structures derived from the structural compression of financial volatility data.</p>
+
+    <div class="exh-hero-links">
+      <a class="exh-hero-link" href="works.html">View the works →</a>
+      <a class="exh-hero-link" href="events.html?event=sv-opening-0315">Full event details →</a>
+      <a class="exh-hero-link no-ul" href="https://maps.google.com/?q=150+E+Santa+Clara+St+San+Jose+CA+95113" target="_blank" rel="noopener" style="border-bottom:0.5px solid rgba(255,255,255,0.16);">Directions →</a>
+    </div>
+  </div>
+
+  <!-- Full timeline -->
+  <span class="section-label">Exhibition & Event History</span>
+
+  <div id="timeline"></div>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer class="page-footer">
+  BITOTEM · A Finite-State Totemic System<br>
+  © 2026 Bohan Sun<br>
+  <span id="footer-count">C — · Si —</span>
+</footer>
+
+<!-- ── INDEX overlay ── -->
+<div id="sub-index-menu" aria-hidden="true" role="dialog">
+  <button id="sub-close-menu">CLOSE</button>
+  <nav>
+    <a class="sub-menu-item" href="system.html">
+      <span class="sub-menu-title">SYSTEM</span>
+      <span class="sub-menu-sub">The finite structure</span>
+    </a>
+    <a class="sub-menu-item" href="works.html">
+      <span class="sub-menu-title">WORKS</span>
+      <span class="sub-menu-sub">Genesis Sixteen</span>
+    </a>
+    <a class="sub-menu-item" href="exhibition.html">
+      <span class="sub-menu-title">EXHIBITION</span>
+      <span class="sub-menu-sub">Against Infinity · SVAAC 2026</span>
+    </a>
+    <a class="sub-menu-item" href="artist.html">
+      <span class="sub-menu-title">ARTIST</span>
+      <span class="sub-menu-sub">Bohan Sun</span>
+    </a>
+    <a class="sub-menu-item" href="collect.html">
+      <span class="sub-menu-title">COLLECT</span>
+      <span class="sub-menu-sub">Acquire</span>
+    </a>
+    <a class="sub-menu-item" href="align.html">
+      <span class="sub-menu-title">ALIGN</span>
+      <span class="sub-menu-sub">Find this structure</span>
+    </a>
+    <a class="sub-menu-item" href="catalog.html">
+      <span class="sub-menu-title">EXPLORE</span>
+      <span class="sub-menu-sub">10,000 states</span>
+    </a>
+  </nav>
+  <div class="sub-menu-count"></div>
+</div>
+
+<script src="sub-menu.js"></script>
+<script>
+(function () {
+
+  // ── C/Si footer count ──
+  const BASE_C = 847, BASE_Si = 224;
+  const fc = document.getElementById('footer-count');
+  if (fc) {
+    try {
+      fc.textContent = 'C ' + (BASE_C + parseInt(localStorage.getItem('bt_c') || '0', 10))
+                    + ' · Si ' + (BASE_Si + parseInt(localStorage.getItem('bt_si') || '0', 10));
+    } catch (e) {}
+  }
+
+  // ── Timeline data ──
+  const EVENTS = [
+
+    /* ── Ended ── */
+    {
+      year: 'Ended',
+      date: '2025',
+      title: 'BITOTEM — 2050 Hangzhou',
+      location: 'Hangzhou, CN',
+      type: 'ended',
+      typeLabel: 'Ended',
+    },
+    {
+      year: 'Ended',
+      date: '2025',
+      title: 'BITOTEM — Osaka World Expo',
+      location: 'Osaka, JP',
+      type: 'ended',
+      typeLabel: 'Ended',
+    },
+
+    /* ── 2025 ── */
+    {
+      year: '2025',
+      date: '2025',
+      title: 'Bitotem Algorithmic Framework',
+      location: '',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'By 2025, the Bitotem system evolved into a fully developed algorithmic visual architecture, integrating structural mathematics, symbolic composition, and generative computation.',
+    },
+    {
+      year: '2025',
+      date: '02.14.2025',
+      title: 'SF Museum Exhibition',
+      location: 'San Francisco, CA',
+      type: 'group',
+      typeLabel: 'Group',
+      eventId: 'sf-museum-0214',
+    },
+
+    /* ── 2024 ── */
+    {
+      year: '2024',
+      date: '11.2024',
+      title: 'Silicon Skin',
+      location: 'Shanghai, CN',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'A sculptural investigation into the material structure of Bitotem, exploring how algorithmic visual systems could translate into physical form.',
+    },
+    {
+      year: '2024',
+      date: '09.04.2024',
+      title: 'Self-miracle · K11 Art Foundation × Cheng Ran × SBHstudio',
+      location: 'Seoul, KR · K11',
+      type: 'group',
+      typeLabel: 'Group',
+      desc: '"Self-miracle" is an NFT generative art project collaboratively launched by Bohan Sun, Cheng Ran, and the K11 Art Foundation. Exhibited and sold at the "Lunar Water" show at Seoul Auction, the event attracted celebrities including Lee Min-ho. One of the largest NFT launch events in Asia in recent years.',
+      eventId: null,
+    },
+    {
+      year: '2024',
+      date: '2024',
+      title: 'QQL #301 & SBH · Poly Auction Night',
+      location: 'Macau · 澳门保利 × 美高梅',
+      type: 'auction',
+      typeLabel: 'Auction',
+      desc: 'Presented through Poly Auction. 140×100cm, jointly created by SBH Studio and Tyler Hobbs as an Eastern Taiji-themed totem in algorithmic code. Sold for 220,000 HKD. Now collected in Silicon Valley.',
+      eventId: 'macau-poly-auction-2024',
+    },
+    {
+      year: '2024',
+      date: '2024',
+      title: 'SBTotem — Coding Art on Apple Vision Pro',
+      location: '',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: "Created shortly after the global launch of Apple Vision Pro, this work marked Sun's first exploration of Bitotem entering a four-dimensional computational environment, expanding from physical space into spatial computing.",
+    },
+    {
+      year: '2024',
+      date: '2024',
+      title: 'Neuralized Bitotem System',
+      location: '',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'During this period, the Bitotem language evolved into a cross-network generative system, appearing in exhibitions across different cultural and technological contexts. The work explored how structural visual systems could operate similarly to neural networks.',
+    },
+    {
+      year: '2024',
+      date: '05.2024',
+      title: 'Hong Kong Int\'l Cultural & Creative Expo',
+      location: 'Hong Kong',
+      type: 'group',
+      typeLabel: 'Group',
+      eventId: 'hk-artexpo-0516',
+    },
+    {
+      year: '2024',
+      date: '03.2024',
+      title: "Let's Vision OS · Beijing",
+      location: 'Beijing, CN',
+      type: 'conference',
+      typeLabel: 'Conference',
+      desc: 'SB TOTEM participated in the global inaugural VisionOS creators conference.',
+      eventId: 'beijing-letsvision-2024',
+    },
+    {
+      year: '2024',
+      date: '01.31.2024',
+      title: '有效加速·2140 · Jupiter Museum',
+      location: 'Beijing, CN',
+      type: 'group',
+      typeLabel: 'Group',
+      desc: 'NODE ARTWORK · 硅基图腾 Silicon Based Totem. Predecessor work《How-2-10k》, on-chain coding art.',
+      eventId: 'beijing-jupiter-2140-2024',
+    },
+
+    /* ── 2023 ── */
+    {
+      year: '2023',
+      date: '03.15.2023',
+      title: 'How to Respond to the Age of Infinite Generation',
+      location: 'Beijing, CN · CAFA Museum',
+      type: 'lecture',
+      typeLabel: 'Lecture',
+      desc: 'On March 15, 2023 — six months after large language models began reshaping global imagination — Bohan Sun delivered this lecture at the Museum of Central Academy of Fine Arts. Three years later, Bitotem stands as a structural answer.',
+      eventId: 'cafa-lecture-2023',
+    },
+    {
+      year: '2023',
+      date: '10.2023',
+      title: '硅基3号 · Silicon Base No.3 · Shanghai Media Art Museum',
+      location: 'Shanghai, CN',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'Installed at Shanghai Media Art Museum. 6×6×6 meters. Explores the relationship between humanity, the cosmos, and the emergence of silicon-based civilization. Invited viewers to reflect on humanity\'s position in a universe increasingly shaped by intelligent systems.',
+      eventId: 'shanghai-silicon3-2023',
+    },
+    {
+      year: '2023',
+      date: '2023',
+      title: '硅基未来·科创生成 · Silicon Future Tech Art Festival',
+      location: 'Beijing, CN',
+      type: 'group',
+      typeLabel: 'Group',
+      eventId: 'beijing-silicon-future-2023',
+    },
+
+    /* ── 2022 ── */
+    {
+      year: '2022',
+      date: '2022',
+      title: 'Bitotem Genesis System — 10,000 Structural Units',
+      location: '',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'The emergence of the Bitotem generative system — a finite set of 10,000 structural units. When combined, these units form a visual system reflecting Yin–Yang dynamics and Daoist aesthetics, mapping symbolic structures onto algorithmic composition.',
+    },
+
+    /* ── 2021 ── */
+    {
+      year: '2021',
+      date: '2021',
+      title: 'Trading Flower — UCCA Labs',
+      location: 'Beijing, CN · UCCA Labs',
+      type: 'group',
+      typeLabel: 'Group',
+      desc: 'Presented at UCCA Labs alongside works by Beeple. Real-time visualization of transactional structures through algorithmic imagery.',
+      eventId: 'trading-flower-ucca-2021',
+    },
+
+    /* ── 2020 ── */
+    {
+      year: '2020',
+      date: '2020',
+      title: 'GAN Generative Imagery · Pomellato (Italy)',
+      location: '',
+      type: 'commission',
+      typeLabel: 'Commission',
+      desc: 'Algorithmic imagery commissioned by Pomellato (Italy). A visual system using Generative Adversarial Networks to explore machine-generated imagery and the relationship between AI and aesthetic production.',
+    },
+
+    /* ── 2018 ── */
+    {
+      year: '2018',
+      date: '2018',
+      title: 'Endless — CAFA Graduation Exhibition',
+      location: 'Beijing, CN · CAFA',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: '"Endless" 168.2×145.7cm×2. Easel Painting and Multimedia Imagery. Collected by the CAFA Art Museum. Subsequently invited to "Art in the Age of AI Image" at Tsinghua University.',
+    },
+
+    /* ── 2017 ── */
+    {
+      year: '2017',
+      date: '2017',
+      title: 'Structural Painting — Mixed Media',
+      location: '',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: '"Nameless" 120×120cm. Exploring relationships between geometry, materials, and compositional structure. Investigating systematic visual organization.',
+    },
+
+    /* ── 2016 ── */
+    {
+      year: '2016',
+      date: '2016',
+      title: 'Early Works — CAFA Graduate Studies',
+      location: 'Beijing, CN · CAFA',
+      type: 'solo',
+      typeLabel: 'Solo',
+      desc: 'Began shifting from traditional representational painting to structural and conceptual exploration — the beginning of long-term research into visual systems.',
+    },
+  ];
+
+  // ── Render timeline ──
+  const container = document.getElementById('timeline');
+  let currentYear = null;
+
+  EVENTS.forEach(ev => {
+    // Year header
+    if (ev.year !== currentYear) {
+      currentYear = ev.year;
+      const yh = document.createElement('div');
+      yh.className = 'timeline-year';
+      yh.textContent = ev.year;
+      container.appendChild(yh);
+    }
+
+    const hasDetail = ev.desc || ev.eventId;
+
+    const row = document.createElement('div');
+    row.className = 'tl-row' + (hasDetail ? '' : ' no-expand');
+
+    const badgeClass = ['solo','upcoming','lecture','auction'].includes(ev.type) ? ev.type : '';
+
+    row.innerHTML = `
+      <div class="tl-row-main">
+        <div class="tl-date">${ev.date}</div>
+        <div>
+          <div class="tl-title">${ev.title}</div>
+          ${ev.location ? `<div class="tl-location">${ev.location}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="tl-badge ${badgeClass}">${ev.typeLabel}</span>
+          ${hasDetail ? '<span class="tl-toggle">+</span>' : ''}
+        </div>
+      </div>
+      ${hasDetail ? `<div class="tl-detail"><div class="tl-detail-inner">
+        ${ev.desc ? `<p>${ev.desc}</p>` : ''}
+        ${ev.eventId ? `<a class="tl-detail-link" href="events.html?event=${ev.eventId}">Full event details →</a>` : ''}
+      </div></div>` : ''}
+    `;
+
+    if (hasDetail) {
+      row.querySelector('.tl-row-main').addEventListener('click', () => {
+        row.classList.toggle('open');
+      });
+    }
+
+    container.appendChild(row);
+  });
+
+})();
+</script>
+<script src="js/cursor-trail.js" defer></script>
+</body>
+</html>
