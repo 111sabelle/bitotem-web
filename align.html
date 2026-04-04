@@ -1805,10 +1805,35 @@ function showResult(model, code, score, snapMode, snapLabel){
 
   // Wire save button (1:1 only)
   const saveBtn = document.getElementById('al-rs-save-btn');
-  if (saveBtn) saveBtn.onclick = () => {
+  if (saveBtn) saveBtn.onclick = async () => {
     const card = generateShareCard(code, alignCount);
+    const filename = `bitotem-${code}.png`;
+
+    // iOS Safari: use Web Share API so image goes to Photos
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile && navigator.share) {
+      try {
+        await new Promise(resolve => card.toBlob(async blob => {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Bitotem' });
+          } else {
+            // fallback: open image in new tab so user can long-press to save
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+          }
+          resolve();
+        }, 'image/png'));
+        return;
+      } catch (e) {
+        // user cancelled or share failed — fall through to download
+        if (e.name === 'AbortError') return;
+      }
+    }
+
+    // Desktop / fallback: standard download
     const a = document.createElement('a');
-    a.download = `bitotem-${code}.png`;
+    a.download = filename;
     a.href = card.toDataURL('image/png');
     a.click();
   };
